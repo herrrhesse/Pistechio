@@ -31,11 +31,13 @@ async function keep(id) { // picks up where it left off if a visit was cut short
   await Promise.all(Array.from({ length: 6 }, async () => { while (todo.length && !lost) try { await c.add(todo.pop()); done++; await step(); } catch (err) { lost = err; } })); if (lost) throw lost; // all six stop before the result is reported
   for (const n of await caches.keys()) if (n.startsWith('ski-guide-resort-' + id + '-') && n !== store(id) && !current().includes(n)) await caches.delete(n);
 }
+// Some hosts send /index.html on to /. A browser refuses a stored answer that was sent on when you open a page with it, so pass on what is in it.
+const whole = (r) => (r.redirected ? new Response(r.body, { status: r.status, headers: r.headers }) : r);
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith((async () => {
-    for (const n of current()) if (await caches.has(n)) { const r = await (await caches.open(n)).match(e.request, { ignoreSearch: true }); if (r) return r; }
-    try { return await fetch(e.request); } catch (err) { const old = await caches.match(e.request, { ignoreSearch: true }); if (old) return old; throw err; }
+    for (const n of current()) if (await caches.has(n)) { const r = await (await caches.open(n)).match(e.request, { ignoreSearch: true }); if (r) return whole(r); }
+    try { return await fetch(e.request); } catch (err) { const old = await caches.match(e.request, { ignoreSearch: true }); if (old) return whole(old); throw err; }
   })());
 });
 `);

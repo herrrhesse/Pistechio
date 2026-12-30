@@ -28,6 +28,16 @@ On this computer, open it once and tap "Save for offline". After that `http://lo
 
 Position and offline use need HTTPS (or localhost), and offline use does not work when the app is shown inside another site. On iPhone and iPad, add the page to the Home Screen and save from there: Safari can clear saved pages after a week. Any static host works, including GitHub Pages: serve the repository root. Sources and licences are in `NOTICE.md`.
 
+## Put it online
+
+```sh
+npm run build:web    # dist/pistechio-web-<version>.zip, and the same as a folder
+```
+
+Upload the zip or the folder to a static host. It holds only what the app needs, with `index.html` at the top. The script stops if a resort has an official map in `maps/`, because most of those may not be published.
+
+On Cloudflare Pages: Workers & Pages, Create application, Get started, Drag and drop your files. For an update, make a new deployment in the same project: ticks and saved maps belong to the address, so people keep them only if it stays the same.
+
 ## Add a ski area
 
 ```sh
@@ -56,6 +66,7 @@ That is enough for a working map, piste list and day plan, anywhere in the world
 npm run build -- tignes-valdisere   # after changing a resort's files
 npm run build:sw                    # after changing the app
 npm run build:card -- tignes-valdisere  # new picture for the home page (needs Chrome), then build:sw
+npm run build:icons                 # after changing the logo in index.html, then build:sw
 npm test                            # data checks
 npm run test:ui                     # drives the app in Chrome, a few checks at a time (AT_ONCE=2 on a slow computer)
 ```

@@ -3,6 +3,7 @@ import { chromium } from 'playwright-core'; import assert from 'node:assert/stri
 const PAPER = fs.existsSync(new URL('../resorts/tignes-valdisere/maps/paper.json', import.meta.url));
 const server = await serve(0, '127.0.0.1'), base = `http://127.0.0.1:${server.address().port}/`, HOME = 'resorts/tignes-valdisere/';
 const world = await makeWorld({ withTignes: true }), server2 = await serve(0, '127.0.0.1', world.resorts), two = `http://127.0.0.1:${server2.address().port}/`; // the same app with a second, invented resort
+const server3 = await serve(0, '127.0.0.1', undefined, true), hosted = `http://127.0.0.1:${server3.address().port}/`;
 const b = process.env.CDP ? await chromium.connectOverCDP(process.env.CDP) : await chromium.launch({ executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', args: ['--use-angle=vulkan', '--enable-features=Vulkan', '--ignore-gpu-blocklist', '--enable-gpu'] });
 let failed = 0, open = 0; const queue = [], AT_ONCE = +(process.env.AT_ONCE ?? 4); // each check draws its own 3D map, and too many at once starve each other
 const turn = async () => { if (open >= AT_ONCE) await new Promise((ok) => queue.push(ok)); open++; }, done = () => { open--; queue.shift()?.(); };
@@ -119,6 +120,10 @@ await Promise.all([
     await p.click('#mPaper'); await p.waitForFunction(() => document.querySelector('#paperImg').naturalWidth > 4000 && document.querySelector('#paperImg').style.transform); const s = () => p.locator('#paperImg').evaluate((e) => e.style.transform), a = await s();
     await p.click('#zin'); const z = await s(); assert.notEqual(a, z); await p.mouse.move(800, 400); await p.mouse.down(); await p.mouse.move(650, 350, { steps: 4 }); await p.mouse.up(); assert.notEqual(z, await s()); await p.click('#m3d'); await p.click('#food');
   }),
+  ...[[390, 664], [390, 844], [360, 560], [820, 1180], [1280, 800]].map(([width, height]) => check(`flat: really flat, everything in view, ${width} x ${height}`, { viewport: { width, height }, isMobile: width < 1000, hasTouch: width < 1000 }, '#pistes', async (p) => {
+    const look = async (what, id) => { await settled(p); const o = await p.evaluate(async (id) => { const g = await (await fetch('resorts/tignes-valdisere/data/guide.json')).json(), m = skiMap.map, pad = m.getPadding(), c = m.getContainer(), l = g.pistes.filter((q) => !id || q.id === id).flatMap((q) => q.lines.flat()).map((q) => m.project(q)), x = l.map((q) => q.x), y = l.map((q) => q.y), box = [Math.min(...x), Math.max(...x), Math.min(...y), Math.max(...y)]; return { tilt: m.getPitch(), turn: m.getBearing(), out: box[0] < pad.left - 2 || box[1] > c.clientWidth - pad.right + 2 || box[2] < pad.top - 2 || box[3] > c.clientHeight - pad.bottom + 2, fill: Math.max((box[1] - box[0]) / (c.clientWidth - pad.left - pad.right), (box[3] - box[2]) / (c.clientHeight - pad.top - pad.bottom)) }; }, id); assert.ok(o.tilt === 0 && o.turn === 0 && !o.out && o.fill > 0.8, `${what}: ${JSON.stringify(o)}`); };
+    await settled(p); await p.click('#m2d'); await look('all'); await p.evaluate(() => { location.hash = 'piste-ok'; }); await look('one piste', 'ok'); await p.click('#home'); await look('all again'); await p.click('#m3d'); await settled(p); assert.ok(await p.evaluate(() => skiMap.map.getPitch() > 30), 'and back to 3D'); await p.click('#m2d'); await look('one piste, from 3D', 'ok');
+  })),
   check('paper: tap a piste or a lift, filter, colour by slope', desk, '#routes', async (p) => {
     await paper(p); const veil = () => p.locator('#paper canvas').evaluate((c) => c.getContext('2d').getImageData(4, c.height >> 1, 1, 1).data[3]); assert.equal(await veil(), 0, 'nothing chosen: the plain picture');
     await p.click('[data-g=red]'); assert.ok(await until(async () => (await veil()) > 100), 'the filter fades the rest'); await tapOn(p, 'piste', 'orange', 0.3); await p.waitForTimeout(200); assert.match(p.url(), /routes$/, 'hidden colours cannot be tapped'); await p.click('[data-g=red]');
@@ -191,6 +196,11 @@ await Promise.all([
     await c.setOffline(true); await p.goto(base); await says(/Saved\. Works without signal/); await p.click('#areaList a'); await p.waitForFunction(() => window.skiMap && document.querySelector('#loading').hidden, null, { timeout: 25000 }); await settled(p); assert.equal(await p.locator('.rt[data-go^=route]').count(), 18);
     if (PAPER) { await p.click('#mPaper'); await p.waitForFunction(() => document.querySelector('#paperImg').naturalWidth > 4000 && skiPaper.smart, null, { timeout: 8000 }); }
     await p.evaluate(() => { localStorage.setItem('ski-guide.skied.tignes-valdisere', '["ok","sache"]'); location.hash = ''; }); await p.goto(base + '#tignes-valdisere/picture'); await p.reload(); await drawn(p);
+  }, true),
+  check('offline: on a web host that sends /index.html on to /, and with a page for wrong addresses', { ...desk, at: hosted, serviceWorkers: 'allow' }, '#tignes-valdisere/routes', async (p, c) => {
+    await p.waitForFunction(stored, 'tignes-valdisere', { timeout: 40000 }); assert.equal((await p.request.get(hosted + 'nothing.js')).status(), 404); await c.setOffline(true);
+    for (const at of ['', 'index.html']) { await p.goto(hosted + at); await p.waitForSelector('#areaList a', { timeout: 8000 }); } await p.click('#areaList a'); await p.waitForSelector('.rt[data-go^=route]');
+    await c.setOffline(false); await p.goto(hosted + '404.html'); await p.click('a'); await p.waitForSelector('#areaList a');
   }, true),
   check('offline: says when the page cannot be saved, as inside another site', { ...desk, serviceWorkers: 'allow' }, '', async (p) => {
     await p.evaluate(() => { document.body.innerHTML = '<iframe style="width:900px;height:700px" src="./?framed"></iframe>'; }); const f = p.frameLocator('iframe'); assert.match(await f.locator('#areaList .save').innerText(), /can’t be saved/); assert.equal(await f.locator('.save button').count(), 0);
@@ -288,4 +298,4 @@ await Promise.all([
     const out = await everyPage(p, locale === 'zh-CN', KNOWN); assert.ok(out.n >= 9); assert.deepEqual(out.bad, [], out.bad.join(' | ')); await p.evaluate(() => { location.hash = ''; }); await p.waitForSelector('#areaList a'); assert.ok(await p.locator('#areas').evaluate((e) => e.scrollWidth <= e.clientWidth), 'home page fits');
   })),
 ]);
-server.close(); server2.close(); world.remove(); console.log(failed ? `${failed} failed` : 'all passed'); process.exit(failed ? 1 : 0);
+server.close(); server2.close(); server3.close(); world.remove(); console.log(failed ? `${failed} failed` : 'all passed'); process.exit(failed ? 1 : 0);

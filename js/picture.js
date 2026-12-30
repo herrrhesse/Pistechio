@@ -124,11 +124,11 @@ function colours(p, x, y, w, { size = 26, color, align = 'left', mono }) { // ho
 }
 let art = null; // the mascot and the name, taken from the page
 function brand(p, x, y, h, color, { align = 'left', nut = true, accent = color } = {}) { // y: the middle
-  const { g } = p, W = h * 0.62 * (802.6 / 149.6), nw = nut ? h * 1.14 + h * 0.16 : 0, left = align === 'center' ? x - (W + nw) / 2 : align === 'right' ? x - W - nw : x; if (nut) g.drawImage(art.nut, left, y - h / 2, h * 1.136, h); g.save(); g.translate(left + nw, y - h * 0.31); g.scale((h * 0.62) / 149.6, (h * 0.62) / 149.6); g.translate(-7, 145.6); art.word.forEach(([d, second]) => { g.fillStyle = second ? accent : color; g.fill(d); }); g.restore(); return W + nw;
+  const { g } = p, W = h * 0.62 * (802.6 / 149.6), nh = h * 1.2, nw = nut ? nh * 1.136 + h * 0.12 : 0, left = align === 'center' ? x - (W + nw) / 2 : align === 'right' ? x - W - nw : x; if (nut) g.drawImage(art.nut, left, y - nh / 2, nh * 1.136, nh); g.save(); g.translate(left + nw, y - h * 0.31); g.scale((h * 0.62) / 149.6, (h * 0.62) / 149.6); g.translate(-7, 145.6); art.word.forEach(([d, second]) => { g.fillStyle = second ? accent : color; g.fill(d); }); g.restore(); return W + nw;
 }
 async function prepare() {
   await Promise.all([`700 40px "Barlow Condensed"`, `600 40px Barlow`, `500 40px Barlow`].map((f) => document.fonts.load(f, 'Aé0'))); if (art) return;
-  const nut = new Image(); nut.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="500" height="440" viewBox="0 0 500 440">${document.querySelector('#nut-small').innerHTML}</svg>`); await nut.decode();
+  const nut = new Image(); nut.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="500" height="440" viewBox="${document.querySelector('#nut-small').getAttribute('viewBox')}">${document.querySelector('#nut-small').innerHTML}</svg>`); await nut.decode();
   art = { nut, word: [...document.querySelectorAll('#word path')].map((e) => [new Path2D(e.getAttribute('d')), /logo/.test(e.getAttribute('fill'))]) };
 }
 const credit = (p, x, y, color, align = 'left', max = 700) => write(p.g, p.D.credit, x, y, { size: 16, weight: 500, color, align, max });
@@ -153,7 +153,7 @@ const draws = {
     g.globalAlpha = 0.3; contours(p, all, flat({ ...p, area: 'all' }, { x: -120, y: H * 0.1, w: W + 240, h: H * 0.8 }), 200, () => ['#ffffff', 1.6]); g.globalAlpha = 1; g.save(); g.translate(W / 2, y); g.rotate(-0.032); g.translate(-W / 2, -y);
     g.fillStyle = c.strap; g.fillRect(W / 2 - 37, -200, 74, y + 214); g.fillStyle = c.bg; g.globalAlpha = 0.55; g.fillRect(W / 2 - 4, -200, 8, y + 180); g.globalAlpha = 1; const card = round(x, y, w, h, 44); g.save(); g.shadowColor = 'rgba(0,0,0,.34)'; g.shadowBlur = 60 * p.k; g.shadowOffsetY = 26 * p.k; g.fillStyle = c.card; g.fill(card); g.restore();
     inside(g, card, () => {
-      g.fillStyle = c.head; g.fillRect(x, y, w, 210); const t = title(g, D.title, x + 48, y + 142, { width: w - 230, height: 104, size: 84, color: c.onHead, from: 'middle' }); g.drawImage(art.nut, x + w - 154, y + 88, 112, 98.6); void t;
+      g.fillStyle = c.head; g.fillRect(x, y, w, 210); title(g, D.title, x + 48, y + 142, { width: w - 230, height: 104, size: 84, color: c.onHead, from: 'middle' }); g.drawImage(art.nut, x + w - 164, y + 80, 128, 112.6);
       const box = { x, y: y + 210, w, h: S.map }, map = flat(p, { x: x + 42, y: box.y + 34, w: w - 84, h: S.map - 68 }), clip = new Path2D(); clip.rect(box.x, box.y, box.w, box.h); inside(g, clip, () => { shade(p, box, map, c.snow); areas(p, map, 'water', c.water); runs({ ...p, box }, map.to, 0.85); });
     });
     g.fillStyle = c.bg; g.fill(round(W / 2 - 74, y + 26, 148, 30, 15)); g.fillStyle = c.strap; g.fillRect(W / 2 - 37, y - 10, 74, 46); g.fillStyle = '#c9d0d8'; g.fill(round(W / 2 - 49, y - 34, 98, 36, 10)); g.fillStyle = '#8d97a3'; g.fillRect(W / 2 - 37, y - 18, 74, 5);

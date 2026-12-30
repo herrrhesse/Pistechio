@@ -1,6 +1,6 @@
 {
   "name": "pistechio",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "private": true,
   "description": "Pistechio: piste maps and guided ski routes. Tignes – Val d'Isère is loaded.",
   "license": "MIT",
@@ -12,6 +12,8 @@
     "build:data": "node scripts/build-data.mjs",
     "build:terrain": "node scripts/build-terrain.mjs",
     "build:card": "node scripts/build-card.mjs",
+    "build:web": "node scripts/build-web.mjs",
+    "build:icons": "node scripts/build-icons.mjs",
     "build:paper": "node scripts/build-paper.mjs",
     "build:sw": "node scripts/build-sw.mjs",
     "build": "node scripts/build.mjs",

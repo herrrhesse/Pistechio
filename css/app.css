@@ -29,8 +29,8 @@ height:100%;display:grid;grid-template-columns:420px minmax(0,1fr);grid-template
 #stage{grid-area:stage;position:relative;overflow:hidden;background:var(--m-far)}
 #map{position:absolute;inset:0}
 #panel{grid-area:panel;display:flex;flex-direction:column;background:var(--bg);z-index:3;padding-left:var(--safe-l);border-right:1px solid var(--rule)}
-#toHome{display:flex;align-items:center;gap:10px;min-height:calc(60px + var(--safe-t));margin-left:calc(-1*var(--safe-l));padding:calc(7px + var(--safe-t)) 22px 7px calc(16px + var(--safe-l));background:var(--head);color:var(--on-head);text-decoration:none}
-#toHome .nut{width:52px;height:46px}#toHome .word{width:138px;height:26px}
+#toHome{display:flex;align-items:center;gap:10px;min-height:calc(60px + var(--safe-t));margin-left:calc(-1*var(--safe-l));padding:calc(4px + var(--safe-t)) 22px 5px calc(14px + var(--safe-l));background:var(--head);color:var(--on-head);text-decoration:none}
+#toHome .nut{width:58px;height:51px}#toHome .word{width:138px;height:26px}
 #toHome span{margin-left:auto;font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
 #toHome:focus-visible{outline-color:currentColor;outline-offset:-5px}
 #name{font-size:36px;padding:18px 22px 0}
@@ -256,7 +256,7 @@ input::placeholder{color:var(--soft);opacity:1}
 #areas{grid-area:1/1/-1/-1;z-index:5;overflow-y:auto;background:var(--bg);outline:0;padding-bottom:calc(48px + var(--safe-b))}
 #areas header{background:var(--head);color:var(--on-head);padding-top:var(--safe-t)}
 #areas header>div{display:flex;align-items:center;gap:36px;max-width:1080px;margin:auto;padding:44px 32px 40px}
-#areas .nut{width:220px;height:194px}#areas .word{width:min(420px,100%);height:auto;aspect-ratio:420/78}
+#areas .nut{width:246px;height:217px}#areas .word{width:min(420px,100%);height:auto;aspect-ratio:420/78}
 #areas header p{font-size:23px;font-weight:600;line-height:1.3;margin-top:18px}
 .home #prefs{grid-area:1/1/-1/-1;margin:calc(16px + var(--safe-t)) calc(16px + var(--safe-r)) 0 0;background:none;box-shadow:inset 0 0 0 2px var(--on-head);color:var(--on-head)}
 .home #prefs>button:hover:not([aria-expanded=true]){background:none}
@@ -298,7 +298,7 @@ input::placeholder{color:var(--soft);opacity:1}
 #grip{display:grid;place-items:center;position:absolute;top:0;left:0;right:0;height:22px;touch-action:none;z-index:1;color:var(--on-head)}
 #grip i{width:44px;height:5px;border-radius:3px;background:currentColor;opacity:.5}
 #panel header{position:relative;touch-action:none}
-#toHome{min-height:62px;padding:16px 16px 4px 12px}#toHome .nut{width:44px;height:39px}#toHome .word{display:none}
+#toHome{min-height:62px;padding:14px 16px 3px 10px}#toHome .nut{width:50px;height:44px}#toHome .word{display:none}
 #name{position:absolute;top:16px;left:66px;right:104px;height:42px;padding:0;display:flex;align-items:center;font-size:22px;line-height:1;color:var(--on-head);pointer-events:none}
 #name span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
 #lead{display:none}
@@ -321,14 +321,14 @@ input::placeholder{color:var(--soft);opacity:1}
 #paperNote{bottom:calc(var(--seen) - 14px);padding-bottom:16px;font-size:12px;border-radius:0;right:0;text-align:center;transition:bottom .28s cubic-bezier(.2,.8,.2,1)}.onpaper #trip{bottom:calc(var(--seen) + 28px)}
 #areas{position:absolute;inset:0}
 .home #prefs{top:calc(12px + var(--safe-t));right:calc(12px + var(--safe-r));margin:0}
-#areas header>div{padding:68px 20px 26px;gap:16px}#areas .nut{width:112px;height:99px}#areas header p{font-size:17px;margin-top:10px}
+#areas header>div{padding:68px 20px 26px;gap:16px}#areas .nut{width:124px;height:109px}#areas header p{font-size:17px;margin-top:10px}
 #areas h2{margin:24px auto 12px;padding:0 20px}#areaList{padding:0 20px;gap:16px}
 }
 @media(max-width:379px){#viewmode button{padding:0 10px}#tabs{gap:13px}#tabs button{font-size:15px}#key{gap:4px}#grades{gap:4px}#slope{padding:0 11px}.stats b{font-size:24px}}
 /* phone on its side */
 @media(max-height:480px) and (min-width:560px){
 #app{display:grid;grid-template-columns:minmax(300px,42%) minmax(0,1fr)}#stage{position:relative;inset:auto}#panel{position:static;height:100%;transform:none!important;border-radius:0}#grip{display:none}
-#panel header{position:relative}#toHome{min-height:48px;padding:3px 14px 3px calc(12px + var(--safe-l))}#toHome .nut{width:44px;height:39px}#toHome .word{display:none}
+#panel header{position:relative}#toHome{min-height:48px;padding:2px 14px 2px calc(10px + var(--safe-l))}#toHome .nut{width:50px;height:44px}#toHome .word{display:none}
 #name{position:absolute;top:3px;left:calc(66px + var(--safe-l));right:100px;height:42px;padding:0;display:flex;align-items:center;font-size:21px;line-height:1;color:var(--on-head);pointer-events:none}#name span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}#lead{display:none}#keep{min-height:32px;padding:2px 14px 0;font-size:14px}
 #tabs{margin-top:0;padding:0 14px;gap:14px}#tabs button{min-height:42px;font-size:15px}#view{padding:14px 14px 28px}
 .find .chips{display:flex}.find~.note{display:none}
@@ -337,6 +337,6 @@ input::placeholder{color:var(--soft);opacity:1}
 #trip{bottom:10px;padding:7px 10px;grid-template-columns:44px minmax(0,1fr) auto 44px;gap:8px}#trip button{width:44px;height:44px}#trip b{font-size:16px}#trip span{font-size:13.5px;-webkit-line-clamp:1}
 .maplibregl-ctrl-bottom-right,.maplibregl-ctrl-bottom-left{bottom:0!important;top:auto}.touring .maplibregl-ctrl-bottom-right{bottom:62px!important}
 #toast,.touring #toast{top:auto;bottom:80px}
-#areas{position:static}.home #prefs{position:relative;top:auto;right:auto;margin:12px 16px 0 0}#areas header>div{padding:22px 32px 20px;gap:22px}#areas .nut{width:120px;height:106px}#areas .word{width:280px}#areas header p{font-size:18px;margin-top:8px}
+#areas{position:static}.home #prefs{position:relative;top:auto;right:auto;margin:12px 16px 0 0}#areas header>div{padding:22px 32px 20px;gap:22px}#areas .nut{width:134px;height:118px}#areas .word{width:280px}#areas header p{font-size:18px;margin-top:8px}
 #themes{position:fixed;top:8px;right:8px;left:auto;bottom:8px;width:340px;max-height:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

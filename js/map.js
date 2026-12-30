@@ -114,6 +114,8 @@ export async function createMap(el, home, guide, ctx, on) {
   const padding = () => on.padding();
   const look = (points, pad, tilts, max) => aim(points, { width: el.clientWidth, height: el.clientHeight, pad, bearing, ground, land: LAND, max }, tilts);
   const extra = (p, x, y) => ({ top: p.top + y, bottom: p.bottom + y, left: p.left + x, right: p.right + x });
+  // Seen from straight above, north up. Not the library's fitBounds: that adds the padding of the view before, so on a phone nothing fits and it does not move at all.
+  const flat = ([a, b], p, max = 17) => { const at = maplibregl.MercatorCoordinate.fromLngLat, q = at(a), o = at(b), wide = Math.max(40, el.clientWidth - p.left - p.right), high = Math.max(40, el.clientHeight - p.top - p.bottom); return { center: new maplibregl.MercatorCoordinate((q.x + o.x) / 2, (q.y + o.y) / 2).toLngLat(), zoom: Math.min(max, Math.log2(Math.min(wide / Math.max(1e-9, o.x - q.x), high / Math.max(1e-9, q.y - o.y)) / 512)), pitch: 0, bearing: 0, padding: p }; };
   let threeD = false, marker = null, tween = 0, shown = 'black,blue,green,red', sloped = false, chosen = [];
   const dimmed = () => { for (const l in DIM) { const kind = map.getLayer(l).type, v = chosen.length ? DIM[l] : FULL[l] ?? 1; for (const k of kind === 'symbol' ? ['text-opacity', 'icon-opacity'] : ['line-opacity']) map.setPaintProperty(l, k, v); } };
   const api = {
@@ -127,13 +129,13 @@ export async function createMap(el, home, guide, ctx, on) {
       threeD = yes; map.setTerrain(yes ? { source: 'dem', exaggeration: LIFTED } : null);
     },
     overview(ms = calm ? 0 : 900) {
-      tween++; if (!threeD) return map.fitBounds(SKI, { padding: padding(), pitch: 0, bearing: 0, duration: ms });
-      const p = padding(); move({ ...look(runs, extra(p, 6, 6), [58, 52, 46, 40, 34], 14), padding: p }, ms);
+      const p = padding(); if (!threeD) return move(flat(SKI, p), ms);
+      move({ ...look(runs, extra(p, 6, 6), [58, 52, 46, 40, 34], 14), padding: p }, ms);
     },
     fit(lines) {
       const b = new maplibregl.LngLatBounds(); lines.flat().forEach((c) => b.extend(c));
       const p = padding(), dur = calm ? 0 : 900;
-      tween++; if (!threeD) return map.fitBounds(b, { padding: p, maxZoom: 15, pitch: 0, bearing: 0, duration: dur });
+      if (!threeD) return move(flat(b.toArray(), p, 15), dur);
       const w = el.clientWidth - p.left - p.right, h = el.clientHeight - p.top - p.bottom;
       move({ ...look(lines.flat(), extra(p, w * 0.07, h * 0.1), [52, 46, 40, 34]), padding: p }, dur);
     },
