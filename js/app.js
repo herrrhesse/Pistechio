@@ -244,6 +244,7 @@ function setMode(m) {
 }
 const showMap = () => { if (mode === 'paper' && document.body.classList.contains('plainpaper')) setMode('3d'); };
 $('#m3d').onclick = () => setMode('3d'); $('#m2d').onclick = () => setMode('2d'); $('#mPaper').onclick = () => setMode('paper');
+$('#paperLink').onclick = (e) => { if (!navigator.onLine) { e.preventDefault(); toast(T.paperOffline); } };
 $('#zin').onclick = () => (mode === 'paper' ? paper.zoom(1.5) : map?.map.zoomIn()); $('#zout').onclick = () => (mode === 'paper' ? paper.zoom(1 / 1.5) : map?.map.zoomOut());
 $('#home').onclick = () => { trip.stop(); live.overview(); };
 $('#food').onclick = (e) => { const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); map?.places(on); };
@@ -265,13 +266,13 @@ theme.onChange(() => live.repaint());
 const notice = (key) => { const el = $('#loading'); el.dataset.t = key; el.textContent = T[key]; el.hidden = false; };
 async function openArea(id) {
   studioParts?.closeStudio(); trip.close(); position.off(); position.route(null); closeMap(); paper.close(); document.body.classList.remove('plainpaper'); map = window.skiMap = null; guide = ctx = null; frame = null; tab = q = sector = ''; sort = 'area'; view.innerHTML = ''; $('#toast').hidden = true;
-  here = id; home = `resorts/${id}/`; side = memory.get('side.' + id) ?? ''; memory.set('area', id); setResort({ name: '' }); label(); setMode('3d'); $('#mPaper').hidden = true; $('#food').setAttribute('aria-pressed', false); notice('loading');
+  here = id; home = `resorts/${id}/`; side = memory.get('side.' + id) ?? ''; memory.set('area', id); setResort({ name: '' }); label(); setMode('3d'); $('#mPaper').hidden = $('#paperLink').hidden = true; $('#food').setAttribute('aria-pressed', false); notice('loading');
   const stale = () => here !== id;
   try {
     const data = await Promise.all([json(home + 'data/guide.json'), json(home + 'data/context.json')]); if (stale()) return; [guide, ctx] = data;
     setResort(guide.resort, guide.i18n); skied.open(id); GRADES = ALL.filter((g) => guide.pistes.some((p) => p.grade === g)); grades = new Set(GRADES); label(); save(id);
-    const sheetMap = guide.resort.map; $('#tab-routes').hidden = !guide.routes.length && !guide.tour.length; $('#tab-best').hidden = !guide.must.length; $('#mPaper').hidden = !sheetMap;
-    $('#paperImg').alt = sheetMap ? say('paperArea') : ''; $('#paperPdf').hidden = !sheetMap?.pdf; if (sheetMap?.pdf) $('#paperPdf').href = sheetMap.pdf;
+    const sheetMap = guide.resort.map?.image && guide.resort.map, pdf = guide.resort.map?.pdf; $('#tab-routes').hidden = !guide.routes.length && !guide.tour.length; $('#tab-best').hidden = !guide.must.length; $('#mPaper').hidden = !sheetMap; $('#paperLink').hidden = !!sheetMap || !pdf; // a copy without the official map links to the resort's own
+    $('#paperImg').alt = sheetMap ? say('paperArea') : ''; $('#paperPdf').hidden = !pdf; if (pdf) $('#paperPdf').href = $('#paperLink').href = pdf;
     P = Object.fromEntries(guide.pistes.map((p) => [p.id, p])); L = Object.fromEntries(guide.lifts.map((l) => [l.id, l]));
     render(); // the guide is usable even before, or without, the 3D map
   } catch (e) { if (!stale()) { console.error(e); here = ''; notice('noData'); } return; }
@@ -281,7 +282,7 @@ async function openArea(id) {
     });
     map = m; await m.start(mode !== '2d'); $('#loading').hidden = true; window.skiMap = m; // handy in the console, and used by the UI test
     live.grades(grades); if (sloped) live.slope(true); onMap(); if (frame) m.fit(frame);
-  } catch (e) { if (!stale()) { console.error(e); notice('noWebgl'); if (guide.resort.map) setMode('paper'); } }
+  } catch (e) { if (!stale()) { console.error(e); notice('noWebgl'); if (guide.resort.map?.image) setMode('paper'); } }
 }
 startSaving(() => here);
 skied.onChange(() => onTick());

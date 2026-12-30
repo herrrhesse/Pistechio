@@ -5,7 +5,7 @@
 Piste maps and guided ski routes, for phone, iPad and desktop. It can hold any ski area, and **Tignes – Val d'Isère** is the only one loaded so far. A static web app: no build step to run it, no accounts, no outside services, and a ski area is available offline once it is downloaded.
 
 - **Home page** to choose the ski area. It lists whatever is in `resorts/`, so today it has one card.
-- **Three views**: a 3D map of every piste and lift, a flat one, and the resort's own paper map if you add it (it belongs to the resort, so it is not in this repo). All of them do the same: tap a piste, filter by colour, follow a route, see where you are, or press **Slope** to colour every piste by how steep it really is.
+- **Three views**: a 3D map of every piste and lift, a flat one, and **Paper**, which opens the official map as a PDF on the resort's own site: it belongs to the resort, so it is not in this repo. If you may use it, you can add it and get a paper map that works like the other two. All of them do the same: tap a piste, filter by colour, follow a route, see where you are, or press **Slope** to colour every piste by how steep it really is.
 - **Routes** (18 for Tignes – Val d'Isère), starting with two for people who only have one day. Each has a timetable from the time you set off, last rides, an elevation profile you can drag along, and a bar on the map that takes you through it step by step or plays it.
 - **Six days, every groomed run**: a day plan that covers all 130 groomed pistes, in the same step-by-step form. Each block fills up as you tick pistes off.
 - **Must-ski**: the 14 best descents, when to ski them, and why.

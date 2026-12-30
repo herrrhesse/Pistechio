@@ -8,7 +8,7 @@
 | `catalogue.mjs`: official piste names, colours and tips, copied by hand from the resort's map | names and colours come from OpenStreetMap |
 | `routes.mjs`: recommended routes, and `MUST`, the best descents | only the day plan on the Routes tab, and no Must-ski tab |
 | `zh.mjs`: Chinese for the routes, must-ski descents, tips and sectors | those stay in the language they were written in |
-| `maps/`: the official map | no Paper view |
+| `maps/`: the official map | Paper is a link to the resort's own PDF (`map.pdf`), or left out if there is none |
 | `paper.mjs`: which line of the map's PDF is which piste or lift, read off by eye | the Paper view only pans and zooms |
 | `raw/`, `data/`: downloaded and generated | made by `npm run fetch` and `npm run build` |
 
@@ -25,7 +25,7 @@
 | `emergency`, `patrol` | Emergency number (112 if left out), and `[who, number as shown, number to dial]` for each patrol |
 | `links` | `[text, address]` of the resort's own sites |
 | `season`, `official` | Printed season, and the resort's own piste count by colour |
-| `map` | `image` for the Paper view; `lines` for what can be tapped on it; `file` and `pdf` to keep the original; `credit` |
+| `map` | `image` for the Paper view; `lines` for what can be tapped on it; `file` to keep the original; `pdf`, its address on the resort's site; `credit`. With only `pdf`, Paper is a link |
 | `bearing` | Direction the 3D view looks, in degrees. Set it to match the paper map. If left out, it looks up the slopes |
 | `villages`, `peaksAbove` | Labels. If left out, they are chosen from OpenStreetMap |
 | `osmBox`, `skip`, `unlisted`, `liftNames`, `trimLift` | Tidying: a smaller box for pistes, things to ignore, clearer lift names |

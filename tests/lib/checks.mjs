@@ -31,7 +31,7 @@ export function checkResort(id, read, exists) {
   check('relief covers the resort, and every file it needs is there', () => {
     const t = read('data/terrain/ranges.json'), [w, s, e, n] = t.land, b = g.resort.bounds; assert.ok(w < b[0][0] - 0.2 && s < b[0][1] - 0.2 && e > b[1][0] + 0.2 && n > b[1][1] + 0.2, 'land around the pistes');
     for (const z of [9, 10, 11, 12, 13]) for (let x = t[z][0]; x <= t[z][2]; x++) for (let y = t[z][1]; y <= t[z][3]; y++) assert.ok(exists(`data/terrain/${z}/${x}/${y}.webp`), `${z}/${x}/${y}`);
-    assert.equal(g.resort.ground.z.length, g.resort.ground.n ** 2); assert.ok(g.resort.ground.z.every(Number.isFinite)); if (g.resort.map) assert.ok(exists(g.resort.map.image));
+    assert.equal(g.resort.ground.z.length, g.resort.ground.n ** 2); assert.ok(g.resort.ground.z.every(Number.isFinite)); if (g.resort.map) assert.ok(g.resort.map.image ? exists(g.resort.map.image) : /^https:/.test(g.resort.map.pdf), 'the official map: here, or a link to it');
   });
   if (g.resort.map?.lines) check('paper map: every listed piste and every route step has its place on the picture', () => {
     const d = read(g.resort.map.lines), [w, h] = d.size, sound = (l, name) => { assert.ok(l.length >= 6 && l.length % 3 === 0, name); for (let i = 0; i < l.length; i += 3) { assert.ok(l[i] >= -40 && l[i] <= w + 40 && l[i + 1] >= -40 && l[i + 1] <= h + 40, `${name}: ${l[i]}, ${l[i + 1]}`); if (i) assert.ok(l[i + 2] >= l[i - 1], `${name} runs backwards`); } assert.ok(l[2] === 0 && l.at(-1) === 1000, name); };
