@@ -1,4 +1,4 @@
-// Saving a ski area on this device, for places without signal. sw.js stores the files and reports how far it is.
+// Downloading a ski area to this device, for offline use. sw.js stores the files and reports how far it is.
 // Not possible when the page sits inside another site, or without HTTPS.
 import { protect } from './store.js';
 const sw = self === top && /^https?:$/.test(location.protocol) ? navigator.serviceWorker : null, state = {}, heard = [];

@@ -1,5 +1,5 @@
 // Writes sw.js with the lists of files to keep for offline use. Run after any change: npm run build:sw
-// The app itself is stored on the first visit. Each resort (about 20 MB) is stored once someone opens it, or taps "Save for offline".
+// The app itself is stored on the first visit. Each resort (about 20 MB) is stored once someone opens it, or taps "Download for offline".
 import fs from 'node:fs'; import path from 'node:path'; import { createHash } from 'node:crypto'; import { ROOT, RESORTS, writeIndex } from './lib/paths.mjs';
 const walk = (root, d) => (fs.existsSync(path.join(root, d)) ? fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(root, path.join(d, e.name)) : [path.join(d, e.name).split(path.sep).join('/')])) : []);
 const hash = (root, files) => { const h = createHash('sha256'); for (const f of files) h.update(f).update(fs.readFileSync(path.join(root, f))); return h.digest('hex').slice(0, 12); };

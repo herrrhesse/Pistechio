@@ -2,7 +2,7 @@
 
 # Pistechio
 
-Piste maps and guided ski routes, for phone, iPad and desktop. It can hold any ski area, and **Tignes – Val d'Isère** is the only one loaded so far. A static web app: no build step to run it, no accounts, no outside services, and it works without signal once a ski area is saved.
+Piste maps and guided ski routes, for phone, iPad and desktop. It can hold any ski area, and **Tignes – Val d'Isère** is the only one loaded so far. A static web app: no build step to run it, no accounts, no outside services, and a ski area is available offline once it is downloaded.
 
 - **Home page** to choose the ski area. It lists whatever is in `resorts/`, so today it has one card.
 - **Three views**: a 3D map of every piste and lift, a flat one, and the resort's own paper map if you add it (it belongs to the resort, so it is not in this repo). All of them do the same: tap a piste, filter by colour, follow a route, see where you are, or press **Slope** to colour every piste by how steep it really is.
@@ -10,9 +10,9 @@ Piste maps and guided ski routes, for phone, iPad and desktop. It can hold any s
 - **Six days, every groomed run**: a day plan that covers all 130 groomed pistes, in the same step-by-step form. Each block fills up as you tick pistes off.
 - **Must-ski**: the 14 best descents, when to ski them, and why.
 - **Every piste**: search, filter by area and colour, sort by length, steepness or height, and tick off. What you have ticked stands out on the map, in every view. Each resort keeps its own ticks. "Clear all ticks" asks first and can be undone for a day.
-- **A picture of what you have skied**: "Make a picture" on the Pistes page draws the ticked pistes in one of five frames (goggles, lift pass, topo map, poster, lines), each in several colours and three shapes, with your own title and line. It is drawn on the device, also without signal, from the terrain and piste lines in this repo, never from the official map. It is saved as a JPEG 2160 pixels wide; on iPhone and iPad it goes to Photos through the share sheet, which needs HTTPS. Without that, press and hold the picture.
+- **A picture of what you have skied**: "Make a picture" on the Pistes page draws the ticked pistes in one of five frames (goggles, lift pass, topo map, poster, lines), each in several colours and three shapes, with your own title and line. It is drawn on the device, also offline, from the terrain and piste lines in this repo, never from the official map. It is saved as a JPEG 2160 pixels wide; on iPhone and iPad it goes to Photos through the share sheet, which needs HTTPS. Without that, press and hold the picture.
 - **Your position** on the map, with the name of the piste you are on. With a route open, the steps move on as you ski. It is worked out on the device, and nothing is sent.
-- **Offline**: "Save for offline" on the home page stores a ski area on the device (20 MB for Tignes – Val d'Isère), and shows when it is complete. Opening an area stores it too. Saved maps and ticks stay after a refresh or a restart, and the app asks the browser to protect them. They belong to one browser and one address, and clearing site data removes them.
+- **Offline**: "Download for offline" on the home page stores a ski area on the device (20 MB for Tignes – Val d'Isère), and shows when it is complete. Opening an area stores it too. Downloaded maps and ticks stay after a refresh or a restart, and the app asks the browser to protect them. They belong to one browser and one address, and clearing site data removes them.
 - **English and Chinese** (简体中文): switch with one button. Piste, lift and village names stay as they are on the signs.
 - **Nine colour themes** for the guide and the map: Pistechio's own, and eight from open-source palettes: Open Color, Nord, Solarized Light, Gruvbox Light, Catppuccin Latte, Rosé Pine Dawn, and the dark Dracula and Gruvbox Dark. Pistes stay green, blue, red and black in all of them.
 
@@ -24,9 +24,9 @@ It does **not** know what is open today. Lift hours are from one day (30 Decembe
 npm start        # http://localhost:8080, plus an address for other devices on your Wi-Fi
 ```
 
-On this computer, open it once and tap "Save for offline". After that `http://localhost:8080` opens even when the server is off, and Chrome's install button in the address bar gives it its own window. Other devices on the Wi-Fi get the map and routes, but not position or offline use, because their address is not secure.
+On this computer, open it once and tap "Download for offline". After that `http://localhost:8080` opens even when the server is off, and Chrome's install button in the address bar gives it its own window. Other devices on the Wi-Fi get the map and routes, but not position or offline use, because their address is not secure.
 
-Position and offline use need HTTPS (or localhost), and offline use does not work when the app is shown inside another site. On iPhone and iPad, add the page to the Home Screen and save from there: Safari can clear saved pages after a week. Any static host works, including GitHub Pages: serve the repository root. Sources and licences are in `NOTICE.md`.
+Position and offline use need HTTPS (or localhost), and offline use does not work when the app is shown inside another site. On iPhone and iPad, add the page to the Home Screen and download from there: Safari can clear downloaded maps after a week. Any static host works, including GitHub Pages: serve the repository root. Sources and licences are in `NOTICE.md`.
 
 ## Put it online
 
@@ -36,7 +36,7 @@ npm run build:web    # dist/pistechio-web-<version>.zip, and the same as a folde
 
 Upload the zip or the folder to a static host. It holds only what the app needs, with `index.html` at the top. The script stops if a resort has an official map in `maps/`, because most of those may not be published.
 
-On Cloudflare Pages: Workers & Pages, Create application, Get started, Drag and drop your files. For an update, make a new deployment in the same project: ticks and saved maps belong to the address, so people keep them only if it stays the same.
+On Cloudflare Pages: Workers & Pages, Create application, Get started, Drag and drop your files. For an update, make a new deployment in the same project: ticks and downloaded maps belong to the address, so people keep them only if it stays the same.
 
 ## Add a ski area
 
