@@ -167,14 +167,23 @@ await Promise.all([
     const t = Date.now(); while (!(await p.evaluate(stored, 'tignes-valdisere'))) { assert.ok(Date.now() - t < 40000, 'stored for offline use within 40 s'); await p.waitForTimeout(300); } await p.waitForFunction(() => /works without signal/.test(document.querySelector('#toast').textContent), null, { timeout: 5000 });
     await c.setOffline(true); await p.goto(base + '?again#route-sache'); await p.waitForFunction(() => document.querySelector('#loading').hidden, null, { timeout: 25000 }); assert.equal(await p.locator('.title h2').innerText(), 'La Sache to Les Brévières');
   }),
+  ...[['desktop', desk], ['phone', phone], ['phone on its side', { ...phone, viewport: { width: 800, height: 360 } }]].map(([name, opt]) => check(`offline: the resort's own page shows it too, ${name}`, { ...opt, serviceWorkers: 'allow' }, '#pistes', async (p, c) => {
+    const row = p.locator('#keep'); await p.waitForFunction(() => /Saved\. Works without signal/.test(document.querySelector('#keep').innerText), null, { timeout: 40000 }); const r = await row.boundingBox(), tabs = await p.locator('#tabs').boundingBox(); assert.ok(r.y + r.height <= tabs.y + 1 && r.y >= 0, 'above the tabs'); await noOverflow(p, 'save line');
+    await p.click('#lang'); assert.match(await row.innerText(), /已保存/); await p.click('#toHome'); await p.locator('#areaList .save').waitFor({ timeout: 5000 }); assert.match(await p.locator('#areaList .save').innerText(), /已保存/);
+  })),
+  check("offline: a button on the resort's own page, when saving stopped half way", { ...phone, serviceWorkers: 'allow' }, '#pistes', async (p) => {
+    const says = (re) => p.waitForFunction((s) => new RegExp(s).test(document.querySelector('#keep').innerText), re.source, { timeout: 40000 }); await says(/Saved\./);
+    const o = await p.evaluate(() => { const row = document.querySelector('#keep'), text = []; navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { id: 'tignes-valdisere', done: 40, all: 114, failed: true, mb: 21 } })); text.push(row.innerText); const b = row.querySelector('button'), h = b.getBoundingClientRect().height; b.click(); text.push(row.innerText); return { h, text }; });
+    assert.match(o.text[0], /Not finished\. Continue saving/); assert.ok(o.h >= 44); assert.match(o.text[1], /Saving… 35%/); await says(/Saved\./);
+  }),
   check('offline: save from the home page, carry on after a lost signal, then use it all without one', { ...phone, serviceWorkers: 'allow' }, '', async (p, c) => {
-    const row = p.locator('.save'), says = (re) => p.waitForFunction((s) => new RegExp(s).test(document.querySelector('.save').innerText), re.source, { timeout: 40000 }); await says(PAPER ? /Save for offline \(21 MB\)/ : /Save for offline \((19|20) MB\)/); assert.ok((await row.locator('button').boundingBox()).height >= 44); assert.equal(await p.evaluate(stored, 'tignes-valdisere'), false);
+    const row = p.locator('#areaList .save'), says = (re) => p.waitForFunction((s) => new RegExp(s).test(document.querySelector('#areaList .save').innerText), re.source, { timeout: 40000 }); await says(PAPER ? /Save for offline \(21 MB\)/ : /Save for offline \((19|20) MB\)/); assert.ok((await row.locator('button').boundingBox()).height >= 44); assert.equal(await p.evaluate(stored, 'tignes-valdisere'), false);
     await c.setOffline(true); await row.locator('button').click(); await says(/Not finished/); await c.setOffline(false); await says(/Saved\. Works without signal/); assert.equal(await p.evaluate(stored, 'tignes-valdisere'), true, 'every file is there');
     await c.setOffline(true); await p.goto(base); await says(/Saved\. Works without signal/); await p.click('#areaList a'); await p.waitForFunction(() => window.skiMap && document.querySelector('#loading').hidden, null, { timeout: 25000 }); await settled(p); assert.equal(await p.locator('.rt[data-go^=route]').count(), 18);
     if (PAPER) { await p.click('#mPaper'); await p.waitForFunction(() => document.querySelector('#paperImg').naturalWidth > 4000 && skiPaper.smart, null, { timeout: 8000 }); }
   }, true),
   check('offline: says when the page cannot be saved, as inside another site', { ...desk, serviceWorkers: 'allow' }, '', async (p) => {
-    await p.evaluate(() => { document.body.innerHTML = '<iframe style="width:900px;height:700px" src="./?framed"></iframe>'; }); const f = p.frameLocator('iframe'); assert.match(await f.locator('.save').innerText(), /can’t be saved/); assert.equal(await f.locator('.save button').count(), 0);
+    await p.evaluate(() => { document.body.innerHTML = '<iframe style="width:900px;height:700px" src="./?framed"></iframe>'; }); const f = p.frameLocator('iframe'); assert.match(await f.locator('#areaList .save').innerText(), /can’t be saved/); assert.equal(await f.locator('.save button').count(), 0);
   }),
   check('themes: switch in place, map included, and remembered', desk, '#piste-ok', async (p) => {
     const head = () => p.locator('#toHome').evaluate((e) => getComputedStyle(e).backgroundColor), clip = { x: 640, y: 330, width: 560, height: 400 };

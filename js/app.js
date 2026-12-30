@@ -81,16 +81,17 @@ let peek = 0; const preview = (steps) => { clearTimeout(peek); peek = setTimeout
 function label() { // everything on the page that is not a view
   translatePage(); const a = areas.find((x) => x.id === here), atHome = !$('#areas').hidden, last = areas.length > 1 && (here || memory.get('area'));
   if (a) { $('#name').innerHTML = `<span>${esc(a.name)}</span>`; $('#lead').textContent = T.areaLead(a.pistes, a.lifts, a.low, a.top); }
+  const keep = $('#keep'); keep.hidden = !here; keep.dataset.save = here; if (here) keep.innerHTML = saveRow(here); // the same line as on the home page
   if (atHome || !guide) document.title = T.title(atHome ? {} : a ?? {});
   $('#grades').innerHTML = GRADES.map((g) => `<button data-g="${g}" aria-pressed="${grades.has(g)}" aria-label="${T.grade[g]}">${dot(g)}<b>${T.grade[g]}</b></button>`).join(''); $('#slopeKey').innerHTML = STEEP.map((c, i) => `<span style="--c:${c}">${T.slopeKey[i]}</span>`).join('');
   if (atHome) $('#areaList').innerHTML = areas.map((r) => `<li><a href="#${r.id}/" data-area="${r.id}">${r.picture ? `<img src="resorts/${r.id}/data/card.webp" width="1200" height="600" alt="">` : `<svg viewBox="0 0 ${r.shape.size.join(' ')}" aria-hidden="true">${['case', ''].map((c) => ALL.map((g) => (r.shape[g] ? `<path class="${c || g}" d="${r.shape[g]}"/>` : '')).join('')).join('')}</svg>`}
     <div><h3>${esc(r.name)}</h3>${facts([...T.areaFacts(r.pistes, r.lifts), T.areaHeights(r.low, r.top)])}${r.id === last ? `<em>${T.areaNow}</em>` : ''}</div></a><p class="save" data-save="${r.id}">${saveRow(r.id)}</p></li>`).join('');
 }
 function saveRow(id) {
-  const s = saveState(id); if (s.no) return T.saveNo; if (isSaved(s)) return `${icon('ok')}<b>${T.saveDone}</b>`; if (s.busy) return T.saving(s.all ? Math.floor((s.done / s.all) * 100) : 0);
+  const s = saveState(id); if (s.no) return isSecureContext ? T.saveNo : T.saveHttp; if (isSaved(s)) return `${icon('ok')}<b>${T.saveDone}</b>`; if (s.busy) return T.saving(s.all ? Math.floor((s.done / s.all) * 100) : 0);
   return `<button>${icon('down')}${s.failed ? T.saveMore : T.save(s.mb)}</button>${navigator.standalone === false && navigator.maxTouchPoints > 1 ? `<small>${T.saveApple}</small>` : ''}`; // Safari may clear a site after a week, but not a Home Screen app
 }
-$('#areaList').addEventListener('click', (e) => { if (e.target.closest('.save button')) save(e.target.closest('.save').dataset.save, true); });
+addEventListener('click', (e) => { if (e.target.closest('.save button')) save(e.target.closest('.save').dataset.save, true); });
 onSave((id, now, was) => { for (const p of $$('.save')) if (!id || p.dataset.save === id) p.innerHTML = saveRow(p.dataset.save); if (id === here && was?.busy && isSaved(now)) toast(T.savedToast); });
 function showHome(yes) {
   const was = !$('#areas').hidden; document.body.classList.remove('starting'); if (yes) { trip.stop(); position.off(); } if (was === yes) return;
