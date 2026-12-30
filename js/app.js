@@ -6,6 +6,7 @@ import { position } from './position.js';
 import { paperMap } from './paper.js';
 import { save, saveState, isSaved, onSave, startSaving } from './offline.js';
 import { skied, memory } from './store.js';
+import { REPO, EMAIL } from './contact.js';
 import { THEMES, theme } from './theme.js';
 import { T, lang, setLang, setResort, say, translatePage, routeText, pisteText, mustText, sectorName } from './i18n.js';
 
@@ -177,7 +178,7 @@ function pistesView() {
   const by = { area: (a, b) => ALL.indexOf(a.grade) - ALL.indexOf(b.grade), len: (a, b) => b.len - a.len, max: (a, b) => b.max - a.max, top: (a, b) => b.top - a.top, name: () => 0, todo: (a, b) => skied.has(a.id) - skied.has(b.id) || b.len - a.len };
   relist = () => {
     const hit = guide.pistes.filter((p) => grades.has(p.grade) && (!sector || p.sector === sector) && fold(p.name).includes(fold(q.trim()))).sort((a, b) => by[sort](a, b) || a.name.localeCompare(b.name, undefined, { numeric: true })), on = hit.filter((p) => p.official), off = hit.filter((p) => !p.official), ul = (l, grouped) => `<ul class="runs">${l.map((p) => runRow(p, grouped)).join('')}</ul>`;
-    $('#runs').innerHTML = (sort === 'area' && many ? sectors.map(([id, s]) => { const l = on.filter((p) => p.sector === id); return l.length ? `<div class="sector"><h3>${esc(sectorName(id, s))}</h3><small>${s.side}</small></div>${ul(l, true)}` : ''; }).join('') : on.length ? ul(on) : '')
+    $('#runs').innerHTML = (sort === 'area' && many ? sectors.map(([id, s]) => { const l = on.filter((p) => p.sector === id); return l.length ? `<div class="sector"><h3>${esc(sectorName(id, s))}</h3><small>${s.side === s.name ? '' : s.side}</small></div>${ul(l, true)}` : ''; }).join('') : on.length ? ul(on) : '')
       + (off.length ? `<div class="sector"><h3>${T.notOnMap}</h3></div><p class="note">${T.notOnMapNote}</p>${ul(off)}` : '') || `<p style="padding:20px 0">${T.noMatch}</p>`;
   };
   $('#search').oninput = (e) => { q = e.target.value; relist(); }; if (many) $('#sector').onchange = (e) => { sector = e.target.value; relist(); }; $('#sort').onchange = (e) => { sort = e.target.value; relist(); }; $('.find .chips', view).onclick = (e) => { const b = e.target.closest('button'); if (b) setGrade(b.dataset.g); };
@@ -196,7 +197,7 @@ const sunSide = (f) => (guide.resort.south ? f.replace(/[NS]/, (c) => (c === 'N'
 function pisteView(piste) {
   const p = pisteText(piste), s = guide.sectors[p.sector], routes = guide.routes.filter((r) => r.steps.some((x) => x.piste === p.id && !x.via)).map(routeText);
   view.innerHTML = `${back(...(tab === 'routes' ? ['routes', T.allRoutes] : tab === 'best' ? ['best', T.best] : ['pistes', T.allPistes]))}
-  <div class="title">${dot(p.grade, p.ungroomed)}<h2>${esc(p.name)}</h2></div><p class="lead">${T.pisteLead(T.level[p.grade], esc(sectorName(p.sector, s)), s.side)}</p>
+  <div class="title">${dot(p.grade, p.ungroomed)}<h2>${esc(p.name)}</h2></div><p class="lead">${T.pisteLead(T.level[p.grade], esc(sectorName(p.sector, s)), s.side === s.name ? '' : s.side)}</p>
   <div class="stats">${[T.long(p.len), [p.drop, T.drop], [p.avg + '%', T.average], [p.max + '%', T.steepest]].map(stat).join('')}</div>
   <svg class="profile" role="img" aria-label="${T.pisteProfile(p.top, p.bottom)}"></svg>
   <div class="box">${[p.tip && esc(p.tip), p.best && `<b>${T.bestTime(esc(p.best))}</b>`, T.face[p.face] + (lang === 'zh' ? '' : ' ') + T.sun[sunSide(p.face)], p.ungroomed && T.ungroomed, p.inferred && T.inferred, !p.official && say('unofficial')].filter(Boolean).map((t) => `<p>${t}</p>`).join('')}</div>
@@ -221,9 +222,11 @@ function infoView() {
   <h2>${T.before}</h2>${list(say('beforeTips'))}
   <h2>${T.avalanche}</h2><ol class="scale">${T.risk.map((t, i) => `<li><b style="--c:${COLORS[i]}">${i + 1}</b>${t}</li>`).join('')}</ol>
   <h2>${T.reading}</h2>${list(say('readingTips', dir))}<h2>${T.using}</h2>${list(T.usingTips)}
-  <h2>${T.counted}</h2><p class="fine">${r.listed && m.official ? T.coverage(m, n, m.unmapped.map((u) => u.name).join(', ')) : T.coverageOsm}</p>
+  <h2>${T.counted}</h2><p class="fine">${r.listed && m.official ? T.coverage(m, n, m.unmapped.map((u) => esc(u.name))) : T.coverageOsm}</p>
   ${guide.unlinked.length ? `<h2>${T.unlinked}</h2><p class="note">${T.unlinkedNote}</p><ul class="runs">${guide.unlinked.map((id) => runRow(P[id])).join('')}</ul>` : ''}
-  <h2>${T.sources}</h2><div class="fine">${say('sourceNotes', m.osmDate).map((t) => `<p>${t}</p>`).join('')}</div></div>`;
+  <h2>${T.sources}</h2><div class="fine">${say('sourceNotes', m.osmDate).map((t) => `<p>${t}</p>`).join('')}</div>
+  <h2>${T.contact}</h2><p class="note">${T.contactNote}</p>
+  ${[['GitHub', REPO, REPO.split('/').slice(-2).join('/')], ...(EMAIL ? [[T.email, 'mailto:' + EMAIL, EMAIL]] : [])].map(([what, to, shown]) => `<p class="phone web"><span>${what}</span><a href="${esc(to)}" target="_blank" rel="noopener">${esc(shown)}</a></p>`).join('')}</div>`;
 }
 
 // ── map controls ────────────────────────────────────────────────────────────────────────

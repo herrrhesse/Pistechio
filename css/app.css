@@ -244,6 +244,7 @@ input::placeholder{color:var(--soft);opacity:1}
 .times b,.phone a{font:700 21px/1.2 var(--cond);white-space:nowrap;text-align:end}
 .phone{display:grid;grid-template-columns:1fr auto;gap:4px 12px;border-top:1px solid var(--rule);padding:12px 0;align-items:baseline}
 .phone a{font-size:23px;text-decoration:none}
+.web a{font-size:19px;white-space:normal;overflow-wrap:anywhere}
 .info .note+.phone{margin-top:8px}
 .scale{display:grid;gap:4px;margin:8px 0}
 .scale li{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:12px;min-height:40px;line-height:1.3}

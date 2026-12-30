@@ -5,7 +5,7 @@ The code is under the [MIT License](LICENSE). That covers everything in this rep
 | What | Where in this repo | Source | Terms |
 |---|---|---|---|
 | Piste and lift lines, restaurants, forests, lakes | `resorts/*/raw/`, `resorts/*/data/*.json` | [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors | ODbL 1.0. Derived data stays under ODbL. |
-| Relief inside the ski area (Tignes – Val d'Isère) | `resorts/tignes-valdisere/data/terrain/` | [IGN RGE ALTI](https://geoservices.ign.fr/rgealti) | Licence Ouverte / Etalab 2.0 |
+| Relief inside both ski areas | `resorts/*/data/terrain/` | [IGN RGE ALTI](https://geoservices.ign.fr/rgealti) | Licence Ouverte / Etalab 2.0 |
 | Surrounding relief, and all relief outside France | `resorts/*/data/terrain/` | [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen; EU-DEM, SRTM and others) | See the [attribution list](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |
 | MapLibre GL JS 5.24.1 | `vendor/maplibre/` | [maplibre.org](https://maplibre.org) | BSD 3-Clause |
 | Colour themes, adapted | `css/themes.css` | [Open Color](https://github.com/yeun/open-color), [Nord](https://github.com/nordtheme/nord), [Solarized](https://github.com/altercation/solarized), [Gruvbox](https://github.com/morhetz/gruvbox), [Catppuccin](https://github.com/catppuccin/palette), [Rosé Pine](https://github.com/rose-pine/palette), [Dracula](https://github.com/dracula/dracula-theme) | MIT |
@@ -24,3 +24,5 @@ Route advice for Tignes – Val d'Isère was written for this guide after readin
 [Inghams](https://www.inghams.co.uk/ski-holidays/inspiration/insider-guides/top-5-pistes-in-val-d-isere).
 
 **The official piste map is not in this repo.** It is © Tignes and Val d'Isère, all rights reserved. [Open it at valdisere.com](https://www.valdisere.com/app/uploads/valdisere/2026/10/TI-x-VI-PlanDesPistes-RECTO-2026-v02.pdf). Piste names, colours and the season's counts were read from it.
+
+For Val Thorens – Orelle, piste names, colours and printed heights were checked by eye against the official map of winter 2026-27 (© SETAM / Val Thorens). No part of that map is in this repo. Lift hours in `resorts/val-thorens/resort.mjs` were read from the [live status page of Les 3 Vallées](https://www.les3vallees.com/en/live/lifts-and-trails-opening/val-thorens) on 31 December 2026. Route advice was written for this guide after reading [Les 3 Vallées on easy itineraries](https://les3vallees.com/en/experiences/4-easy-and-great-itineraries-from-val-thorens) and [on the longest slopes](https://www.les3vallees.com/en/experiences/the-longest-slopes), [Snowcarbon](https://snowcarbon.co.uk/ski-resorts/val-thorens/ski-area) and [Pocket Wanderings](https://pocketwanderings.com/val-thorens-ski-resort-guide).

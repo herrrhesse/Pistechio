@@ -59,7 +59,9 @@ export async function createMap(el, home, guide, ctx, on) {
   closeMap(); const mine = turn;
   const tiles = new URL(home + 'data/terrain/', document.baseURI).href, ranges = await (await fetch(tiles + 'ranges.json')).json();
   const { bounds: SKI, bearing, relief } = guide.resort, LAND = ranges.land; // how far the coarsest relief tiles reach
-  const ground = heights(guide.resort.ground), runs = [...guide.pistes.flatMap((p) => p.lines.flat()), ...guide.lifts.flatMap((l) => l.line)];
+  const ground = heights(guide.resort.ground), around = (l) => l.reduce(([a, b], [x, y]) => [[Math.min(a[0], x), Math.min(a[1], y)], [Math.max(b[0], x), Math.max(b[1], y)]], [[180, 90], [-180, -90]]);
+  // What the opening view has to show: the pistes and the lifts among them. A lift that only comes up from a far valley may run off the screen, or the pistes end up tiny.
+  const slopes = guide.pistes.flatMap((p) => p.lines.flat()), [A, B] = around(slopes), over = [0, 1].map((k) => (B[k] - A[k]) * 0.1), runs = [...slopes, ...guide.lifts.flatMap((l) => l.line).filter((c) => [0, 1].every((k) => c[k] > A[k] - over[k] && c[k] < B[k] + over[k]))], FRAME = around(runs);
   const inset = (a, b, k) => [a + (b - a) * k, b - (b - a) * k], [w0, e0] = inset(LAND[0], LAND[2], 0.08), [s0, n0] = inset(LAND[1], LAND[3], 0.16), KX = 111319 * Math.cos((((SKI[0][1] + SKI[1][1]) / 2) * Math.PI) / 180);
   // detailed tiles exist only around the resort; elsewhere MapLibre stretches the coarser ones
   maplibregl.addProtocol('relief', async ({ url }, abort) => {
@@ -119,7 +121,7 @@ export async function createMap(el, home, guide, ctx, on) {
   let threeD = false, marker = null, tween = 0, shown = 'black,blue,green,red', sloped = false, chosen = [];
   const dimmed = () => { for (const l in DIM) { const kind = map.getLayer(l).type, v = chosen.length ? DIM[l] : FULL[l] ?? 1; for (const k of kind === 'symbol' ? ['text-opacity', 'icon-opacity'] : ['line-opacity']) map.setPaintProperty(l, k, v); } };
   const api = {
-    map,
+    map, frame: FRAME,
     async start(yes = true) { // terrain must be in before the camera moves, or it aims at sea level
       api.set3D(yes); if (!yes) api.overview(0);
       await new Promise((ok) => { map.once('idle', ok); setTimeout(ok, 6000); });
@@ -130,7 +132,7 @@ export async function createMap(el, home, guide, ctx, on) {
       map.setTerrain(yes ? { source: 'dem', exaggeration: LIFTED } : null);
     },
     overview(ms = calm ? 0 : 900) {
-      const p = padding(); if (!threeD) return move(flat(SKI, p), ms);
+      const p = padding(); if (!threeD) return move(flat(FRAME, p), ms);
       move({ ...look(runs, extra(p, 6, 6), [58, 52, 46, 40, 34], 14), padding: p }, ms);
     },
     fit(lines) {
