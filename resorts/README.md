@@ -25,7 +25,7 @@
 | `emergency`, `patrol` | Emergency number (112 if left out), and `[who, number as shown, number to dial]` for each patrol |
 | `links` | `[text, address]` of the resort's own sites |
 | `season`, `official` | Printed season, and the resort's own piste count by colour |
-| `map` | `image` for the Paper view; `lines` for what can be tapped on it; `file` to keep the original; `pdf`, its address on the resort's site; `credit`. With only `pdf`, Paper is a link |
+| `map` | `image` for the Paper view; `lines` for what can be tapped on it; `file` to keep the original, from the address `source` (or `pdf`); `pdf`, where people can open it: check that the site allows links; `credit`. With only `pdf`, Paper is a link |
 | `bearing` | Direction the 3D view looks, in degrees. Set it to match the paper map. If left out, it looks up the slopes |
 | `villages`, `peaksAbove` | Labels. If left out, they are chosen from OpenStreetMap |
 | `osmBox`, `skip`, `unlisted`, `liftNames`, `trimLift` | Tidying: a smaller box for pistes, things to ignore, clearer lift names |

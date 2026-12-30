@@ -23,4 +23,4 @@ Route advice for Tignes – Val d'Isère was written for this guide after readin
 [New Generation](https://www.skinewgen.com/ski-blog/ski-resorts/the-best-pistes-in-val-disere/) and
 [Inghams](https://www.inghams.co.uk/ski-holidays/inspiration/insider-guides/top-5-pistes-in-val-d-isere).
 
-**The official piste map is not in this repo.** It is © Tignes and Val d'Isère, all rights reserved. [Open it at tignes.net](https://public.tignes.net/TIGNES.NET/BROCHURES/PLAN_DES_PISTES.pdf). Piste names, colours and the season's counts were read from it.
+**The official piste map is not in this repo.** It is © Tignes and Val d'Isère, all rights reserved. [Open it at valdisere.com](https://www.valdisere.com/app/uploads/valdisere/2026/10/TI-x-VI-PlanDesPistes-RECTO-2026-v02.pdf). Piste names, colours and the season's counts were read from it.

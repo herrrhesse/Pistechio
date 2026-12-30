@@ -9,7 +9,9 @@ export default {
   official: { total: 160, green: 23, blue: 67, red: 41, black: 29, lifts: 71 },
   map: {
     image: 'maps/official-panorama-2026-27.webp', lines: 'maps/paper.json', file: 'maps/official-piste-map-2026-27.pdf',
-    pdf: 'https://public.tignes.net/TIGNES.NET/BROCHURES/PLAN_DES_PISTES.pdf', credit: "Tignes / Val d'Isère",
+    source: 'https://public.tignes.net/TIGNES.NET/BROCHURES/PLAN_DES_PISTES.pdf', // paper.mjs counts the lines of this file
+    pdf: 'https://www.valdisere.com/app/uploads/valdisere/2026/10/TI-x-VI-PlanDesPistes-RECTO-2026-v02.pdf', // the same map; this site allows links, tignes.net asks for permission first
+    credit: "Tignes / Val d'Isère",
   },
   bearing: 180, // looking south, the same way round as the printed map
   links: [['tignes.net', 'https://www.tignes.net'], ['valdisere.com', 'https://www.valdisere.com']],

@@ -62,7 +62,7 @@ function render() {
   else if (kind === 'piste' && P[id]) { if (tab !== 'routes' && tab !== 'best') tab = 'pistes'; pisteView(P[id]); }
   else if (h === 'picture') { tab = 'pistes'; pictureView(); }
   else { tab = { routes: 'routes', all: 'routes', best: 'best', pistes: 'pistes', info: 'info' }[h] ?? 'routes'; if ((tab === 'routes' && !guide.routes.length && !guide.tour.length) || (tab === 'best' && !guide.must.length)) tab = 'pistes'; ({ routes: routesView, best: bestView, pistes: pistesView, info: infoView })[tab](); }
-  if (map) onMap(); for (const b of $$('#tabs button')) b.setAttribute('aria-selected', b.id === 'tab-' + tab);
+  if (map || mode === 'paper') onMap(); for (const b of $$('#tabs button')) b.setAttribute('aria-selected', b.id === 'tab-' + tab);
   if (still) return; view.scrollTop = h === 'all' ? ($('#plan')?.offsetTop ?? 0) - view.offsetTop : 0; if ((kind || h === 'picture') && phone.matches) sheet.to('half');
 }
 // Switch language in place: same page, same scroll position, same camera.
@@ -240,7 +240,7 @@ function setMode(m) {
   if ((m === 'paper') !== (mode === 'paper')) trip.stop();
   mode = m; for (const [id, v] of [['m3d', '3d'], ['m2d', '2d'], ['mPaper', 'paper']]) $('#' + id).setAttribute('aria-pressed', v === m);
   $('#paper').hidden = m !== 'paper'; document.body.classList.toggle('onpaper', m === 'paper');
-  if (m === 'paper') { paper.open(home, guide); if (phone.matches && !frame) sheet.to('peek'); if (frame) paper.fit(frame); } else if (map) { map.set3D(m === '3d'); frame ? map.fit(frame) : map.overview(); }
+  if (m === 'paper') { paper.open(home, guide); if (!map) onMap(); /* the 3D map may still be loading, or not work here at all */ if (phone.matches && !frame) sheet.to('peek'); if (frame) paper.fit(frame); } else if (map) { map.set3D(m === '3d'); frame ? map.fit(frame) : map.overview(); }
 }
 const showMap = () => { if (mode === 'paper' && document.body.classList.contains('plainpaper')) setMode('3d'); };
 $('#m3d').onclick = () => setMode('3d'); $('#m2d').onclick = () => setMode('2d'); $('#mPaper').onclick = () => setMode('paper');

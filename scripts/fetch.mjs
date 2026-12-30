@@ -27,6 +27,6 @@ const ign = () => {
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const bx = [x0 + i * pw * res, y0 + j * ph * res, x0 + (i + 1) * pw * res, y0 + (j + 1) * ph * res]; jobs.push(get(`https://data.geopf.fr/wms-r/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES&STYLES=normal&CRS=EPSG:3857&WIDTH=${pw}&HEIGHT=${ph}&FORMAT=image/x-bil;bits=32&BBOX=${bx}`, resort.cache('dem', `b${j}-${i}.bil`), { check: (b) => b.length === pw * ph * 4 })); }
   return Promise.all(jobs);
 };
-const done = await Promise.allSettled([osm(), IGN ? ign() : tiles(13, DEM.tiles, 'dem'), tiles(11, AROUND, 'around'), cfg.map?.pdf && cfg.map.file && get(cfg.map.pdf, resort.file(cfg.map.file), { again: fresh, check: (b) => b.subarray(0, 4).toString() === '%PDF' })]);
+const done = await Promise.allSettled([osm(), IGN ? ign() : tiles(13, DEM.tiles, 'dem'), tiles(11, AROUND, 'around'), cfg.map?.file && (cfg.map.source ?? cfg.map.pdf) && get(cfg.map.source ?? cfg.map.pdf, resort.file(cfg.map.file), { again: fresh, check: (b) => b.subarray(0, 4).toString() === '%PDF' })]);
 const bad = done.filter((d) => d.status === 'rejected'); for (const b of bad) console.error('✗ ' + b.reason.message);
 if (bad.length) { console.error('Run the same command again: finished downloads are kept.'); process.exit(1); } console.log(`${cfg.name}: sources ready`);
