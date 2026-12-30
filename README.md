@@ -65,3 +65,7 @@ The resort name can be left out while there is only one. Interface text for both
 ## How complete is Tignes – Val d'Isère?
 
 The resort counts 160 pistes. The app has 145 of the names on its map, including all 41 reds and all 29 blacks. "Les Chartreux" is on the paper map but not yet in OpenStreetMap. The rest are short unnamed links and beginner strips, which the map draws as thin lines. The exact lines of "Balmes" and "Bergerie" are inferred. Lengths and gradients are calculated from map and relief data, so they are close estimates.
+
+## Licence
+
+The code is under the [MIT License](LICENSE). The Pistechio name and logo are not: if you publish your own version, give it another name and logo. Map data, relief, fonts and other sources keep their own terms, listed in [`NOTICE.md`](NOTICE.md).

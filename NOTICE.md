@@ -1,5 +1,7 @@
 # Sources and licences
 
+The code is under the [MIT License](LICENSE). That covers everything in this repo except what is listed here, which keeps its own terms:
+
 | What | Where in this repo | Source | Terms |
 |---|---|---|---|
 | Piste and lift lines, restaurants, forests, lakes | `resorts/*/raw/`, `resorts/*/data/*.json` | [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors | ODbL 1.0. Derived data stays under ODbL. |
@@ -7,7 +9,7 @@
 | Surrounding relief, and all relief outside France | `resorts/*/data/terrain/` | [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen; EU-DEM, SRTM and others) | See the [attribution list](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |
 | MapLibre GL JS 5.24.1 | `vendor/maplibre/` | [maplibre.org](https://maplibre.org) | BSD 3-Clause |
 | Colour themes, adapted | `css/themes.css` | [Open Color](https://github.com/yeun/open-color), [Nord](https://github.com/nordtheme/nord), [Solarized](https://github.com/altercation/solarized), [Gruvbox](https://github.com/morhetz/gruvbox), [Catppuccin](https://github.com/catppuccin/palette), [Rosé Pine](https://github.com/rose-pine/palette), [Dracula](https://github.com/dracula/dracula-theme) | MIT |
-| Pistechio name, mascot, wordmark and icons | `index.html`, `icons/` | Designed by the owner of this repo | All rights reserved |
+| Pistechio name, mascot, wordmark and icons | `index.html`, `icons/`, and the goggles frame in `js/picture.js` | Designed by the owner of this repo | All rights reserved |
 | Barlow and Barlow Condensed typefaces | `vendor/fonts/` | [Fontsource](https://fontsource.org/fonts/barlow) | SIL OFL 1.1 |
 
 Lift hours in `resorts/tignes-valdisere/resort.mjs` were read from the [resort's status page](https://en.tignes.net/skiing/ski-area/lifts-and-pistes-live-opening) on 30 December 2026 for the first Pistechio design. The must-ski list comes from that design too.
