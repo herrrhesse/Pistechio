@@ -1,0 +1,63 @@
+/* Colour themes: our own, and eight built from well-known open-source palettes (see NOTICE.md). A few text and line colours are a shade
+   darker or lighter than the original, so that everything stays readable outdoors; `npm test` checks the contrast.
+   Pistes keep green, blue, red and black in every theme: they have to match the signs on the mountain.
+   To add a theme: copy a block, change the colours, and add its name to js/theme.js.
+     ink, soft: text · bg, field, track, rule, line, box: panel, controls, bars, dividers · head: the bar with the name, logo its second half · mark: the accent: buttons, ticks, the step you are on
+     m-…: the map: far ground, snow, relief (shade, lit, mid), glacier, wood, water, road, lifts, names, sky, off-piste */
+
+/* Piste lines and your own position on the map: the same in every theme. (green, blue, red, black below are for text, dots and charts.) */
+:root{--p-green:#12873f;--p-blue:#0f6fd0;--p-red:#d8192b;--p-black:#14181d;--me:#a0138e}
+
+/* Pistechio: snow-white panels, pistachio for the name only, and patrol orange as the one accent */
+:root,[data-palette=pistechio]{color-scheme:light;
+--ink:#15202b;--soft:#526070;--bg:#ffffff;--field:#ffffff;--track:#eef2f5;--rule:#dde3e9;--line:#8a95a1;--box:#7f8b98;--head:#b9d65a;--on-head:#17301a;--logo:#3f6d0e;--mark:#c23a0a;--on-mark:#ffffff;--note:#f1f4f7;--link:#1463c8;
+--green:#17893f;--blue:#1463c8;--red:#cf1f2c;--black:#14161a;--black-o:#ffffff;--black-text:#14161a;--case:#ffffff;--shadow:#15202b33;--relief:0.5;
+--m-far:#cfdbea;--m-snow:#fafcff;--m-shade:#6d88b4;--m-lit:#ffffff;--m-mid:#aebfdc;--m-ice:#d3ecf7;--m-wood:#7d9c84;--m-water:#9ccfe8;--m-road:#cbb596;--m-lift:#3c4856;--m-peak:#36475b;--m-text:#15202b;--m-halo:#ffffff;--m-sky:#a9c8ea;--m-horizon:#eaf2fb;--m-fog:#eef3f9;--m-off:#b8501c;}
+
+/* Open Color */
+[data-palette=open-color]{color-scheme:light;
+--ink:#212529;--soft:#495057;--bg:#ffffff;--field:#ffffff;--track:#e9ecef;--rule:#dee2e6;--line:#868e96;--box:#868e96;--head:#ffd43b;--on-head:#212529;--logo:#685d2f;--mark:#d0450e;--on-mark:#ffffff;--note:#fff3bf;--link:#1864ab;
+--green:#12873f;--blue:#0f6fd0;--red:#d8192b;--black:#14181d;--black-o:#ffffff;--black-text:#14181d;--case:#ffffff;--shadow:#21252940;--relief:0.5;
+--m-far:#e9ecef;--m-snow:#f8f9fa;--m-shade:#868e96;--m-lit:#ffffff;--m-mid:#ced4da;--m-ice:#c5f6fa;--m-wood:#5c946e;--m-water:#66d9e8;--m-road:#d0b48c;--m-lift:#343a40;--m-peak:#343a40;--m-text:#212529;--m-halo:#ffffff;--m-sky:#99e9f2;--m-horizon:#e3fafc;--m-fog:#f1f3f5;--m-off:#d9480f;}
+
+/* Nord */
+[data-palette=nord]{color-scheme:light;
+--ink:#2e3440;--soft:#4c566a;--bg:#eceff4;--field:#f9fafc;--track:#d8dee9;--rule:#cdd5e2;--line:#6b7f99;--box:#6b7f99;--head:#88c0d0;--on-head:#2e3440;--logo:#3c4a57;--mark:#ab4f38;--on-mark:#ffffff;--note:#f4e6c8;--link:#3b5f8a;
+--green:#12873f;--blue:#0f6fd0;--red:#d8192b;--black:#14181d;--black-o:#eceff4;--black-text:#14181d;--case:#ffffff;--shadow:#2e344040;--relief:0.5;
+--m-far:#d8dee9;--m-snow:#eceff4;--m-shade:#5e81ac;--m-lit:#ffffff;--m-mid:#81a1c1;--m-ice:#c3e0e6;--m-wood:#6f9c9b;--m-water:#88c0d0;--m-road:#cfb29a;--m-lift:#3b4252;--m-peak:#3b4252;--m-text:#2e3440;--m-halo:#ffffff;--m-sky:#88c0d0;--m-horizon:#e5e9f0;--m-fog:#e5e9f0;--m-off:#b3562f;}
+
+/* Solarized Light */
+[data-palette=solarized-light]{color-scheme:light;
+--ink:#073642;--soft:#586e75;--bg:#fdf6e3;--field:#fffcf3;--track:#eee8d5;--rule:#e0d9c4;--line:#839496;--box:#839496;--head:#2aa198;--on-head:#002b36;--logo:#012d38;--mark:#c14715;--on-mark:#ffffff;--note:#f6e7b4;--link:#1c6a9f;
+--green:#12873f;--blue:#0f6fd0;--red:#d8192b;--black:#14181d;--black-o:#fdf6e3;--black-text:#14181d;--case:#ffffff;--shadow:#07364240;--relief:0.5;
+--m-far:#eee8d5;--m-snow:#fdf6e3;--m-shade:#657b83;--m-lit:#fffdf6;--m-mid:#93a1a1;--m-ice:#d3ebe2;--m-wood:#859900;--m-water:#5fbdb5;--m-road:#c9a66b;--m-lift:#073642;--m-peak:#073642;--m-text:#002b36;--m-halo:#fffcf3;--m-sky:#93d0cb;--m-horizon:#eee8d5;--m-fog:#f4eddb;--m-off:#cb4b16;}
+
+/* Gruvbox Light */
+[data-palette=gruvbox-light]{color-scheme:light;
+--ink:#282828;--soft:#665c54;--bg:#fbf1c7;--field:#fdf8de;--track:#ebdbb2;--rule:#dfcfa6;--line:#7c6f64;--box:#7c6f64;--head:#af3a03;--on-head:#fbf1c7;--logo:#f2dbaf;--mark:#af3a03;--on-mark:#ffffff;--note:#f5dc94;--link:#076678;
+--green:#12873f;--blue:#0f6fd0;--red:#d8192b;--black:#14181d;--black-o:#fbf1c7;--black-text:#14181d;--case:#ffffff;--shadow:#28282840;--relief:0.5;
+--m-far:#ebdbb2;--m-snow:#f9f5d7;--m-shade:#7c6f64;--m-lit:#fffbe8;--m-mid:#bdae93;--m-ice:#d2e0d0;--m-wood:#79740e;--m-water:#83a598;--m-road:#c9a15a;--m-lift:#3c3836;--m-peak:#3c3836;--m-text:#282828;--m-halo:#fdf8de;--m-sky:#a9c4b8;--m-horizon:#f2e5bc;--m-fog:#f2e5bc;--m-off:#af3a03;}
+
+/* Catppuccin Latte */
+[data-palette=catppuccin-latte]{color-scheme:light;
+--ink:#4c4f69;--soft:#5c5f77;--bg:#eff1f5;--field:#fafbfd;--track:#dce0e8;--rule:#ccd0da;--line:#7c7f93;--box:#7c7f93;--head:#8839ef;--on-head:#eff1f5;--logo:#ebeaf5;--mark:#ba460a;--on-mark:#ffffff;--note:#f8e4bd;--link:#1753cc;
+--green:#12873f;--blue:#0f6fd0;--red:#d8192b;--black:#14181d;--black-o:#eff1f5;--black-text:#14181d;--case:#ffffff;--shadow:#4c4f6940;--relief:0.5;
+--m-far:#dce0e8;--m-snow:#eff1f5;--m-shade:#8286c4;--m-lit:#ffffff;--m-mid:#b4b8e0;--m-ice:#c9e6ee;--m-wood:#6fa562;--m-water:#6cc3d2;--m-road:#cdb09a;--m-lift:#4c4f69;--m-peak:#4c4f69;--m-text:#3c3f57;--m-halo:#ffffff;--m-sky:#b7bdf8;--m-horizon:#e6e9ef;--m-fog:#e6e9ef;--m-off:#c84b05;}
+
+/* Rosé Pine Dawn */
+[data-palette=rose-pine-dawn]{color-scheme:light;
+--ink:#464261;--soft:#67637f;--bg:#fffaf3;--field:#fffdfa;--track:#f2e9e1;--rule:#e4dcd8;--line:#8a859a;--box:#8a859a;--head:#ebbcba;--on-head:#464261;--logo:#564e6a;--mark:#a65b70;--on-mark:#ffffff;--note:#fbe6c6;--link:#286983;
+--green:#12873f;--blue:#0f6fd0;--red:#d8192b;--black:#14181d;--black-o:#fffaf3;--black-text:#14181d;--case:#ffffff;--shadow:#46426140;--relief:0.5;
+--m-far:#f2e9e1;--m-snow:#faf4ed;--m-shade:#907aa9;--m-lit:#fffaf3;--m-mid:#d9aab2;--m-ice:#d3e7e8;--m-wood:#7f9c84;--m-water:#86c3cd;--m-road:#cfae90;--m-lift:#464261;--m-peak:#464261;--m-text:#3a3653;--m-halo:#fffdfa;--m-sky:#ebbcba;--m-horizon:#fbe3d6;--m-fog:#f7ece4;--m-off:#b5531f;}
+
+/* Dracula */
+[data-palette=dracula]{color-scheme:dark;
+--ink:#f8f8f2;--soft:#bcc2dc;--bg:#282a36;--field:#343746;--track:#44475a;--rule:#44475a;--line:#8b93b8;--box:#8b93b8;--head:#bd93f9;--on-head:#282a36;--logo:#3d3951;--mark:#ffb86c;--on-mark:#1d2021;--note:#44475a;--link:#8be9fd;
+--green:#50fa7b;--blue:#5eb1ff;--red:#ff5555;--black:#14151b;--black-o:#f8f8f2;--black-text:#f8f8f2;--case:#f8f8f2;--shadow:#00000088;--relief:0.6;
+--m-far:#21222c;--m-snow:#565a75;--m-shade:#191a21;--m-lit:#9aa0c4;--m-mid:#343746;--m-ice:#64779a;--m-wood:#3a6b58;--m-water:#4b86ad;--m-road:#94866f;--m-lift:#d3d6ea;--m-peak:#e6e7f2;--m-text:#f8f8f2;--m-halo:#21222c;--m-sky:#2c2947;--m-horizon:#6d5a96;--m-fog:#3c3e52;--m-off:#ffb86c;}
+
+/* Gruvbox Dark */
+[data-palette=gruvbox-dark]{color-scheme:dark;
+--ink:#ebdbb2;--soft:#bdae93;--bg:#282828;--field:#32302f;--track:#504945;--rule:#504945;--line:#a89984;--box:#a89984;--head:#fe8019;--on-head:#1d2021;--logo:#4a331f;--mark:#fe8019;--on-mark:#1d2021;--note:#504945;--link:#8ec07c;
+--green:#7bd06a;--blue:#62aef0;--red:#fb4934;--black:#141414;--black-o:#ebdbb2;--black-text:#ebdbb2;--case:#fbf1c7;--shadow:#00000088;--relief:0.6;
+--m-far:#1d2021;--m-snow:#665c54;--m-shade:#1d2021;--m-lit:#bdae93;--m-mid:#3c3836;--m-ice:#6b827d;--m-wood:#59692f;--m-water:#458588;--m-road:#a98a55;--m-lift:#ebdbb2;--m-peak:#f2e5bc;--m-text:#fbf1c7;--m-halo:#1d2021;--m-sky:#3c3836;--m-horizon:#8a5a33;--m-fog:#4a423d;--m-off:#fe8019;}

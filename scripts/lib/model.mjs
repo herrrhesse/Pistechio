@@ -1,0 +1,150 @@
+// Turns raw OSM, plus the official catalogue if the resort has one, into pistes, lifts and everything the app draws.
+import fs from 'node:fs';
+import { resort } from './grid.mjs';
+import { elev, dist, densify, lineLength, slug, K, KX } from './geo.mjs';
+
+const { cfg, OFFICIAL } = resort;
+const GRADE = cfg.grades ?? { novice: 'green', easy: 'blue', intermediate: 'red', advanced: 'black', expert: 'black' };
+const LIFT_KIND = { chair_lift: 'Chairlift', gondola: 'Gondola', mixed_lift: 'Gondola', cable_car: 'Cable car', 't-bar': 'Drag lift', 'j-bar': 'Drag lift', platter: 'Drag lift', drag_lift: 'Drag lift', rope_tow: 'Rope tow', magic_carpet: 'Magic carpet', funicular: 'Funicular' };
+const LIFT_SPEED = { Chairlift: 4.6, Gondola: 5.5, 'Cable car': 8, 'Drag lift': 3, 'Rope tow': 2, 'Magic carpet': 0.8, Funicular: 9 };
+
+const r5 = (p) => [+p[0].toFixed(5), +p[1].toFixed(5)];
+
+function duration(t) {
+  const d = t['aerialway:duration']; if (!d) return null;
+  const m = /^(\d+):(\d+)$/.exec(d); return m ? +m[1] + m[2] / 60 : +d || null;
+}
+
+function joinEnds(lines, tol) { // chain ways that touch end to end (used for lifts split in OSM)
+  const pool = lines.map((l) => l.slice());
+  for (let again = true; again;) {
+    again = false;
+    outer: for (let i = 0; i < pool.length; i++) for (let j = 0; j < pool.length; j++) if (i !== j && dist(pool[i].at(-1), pool[j][0]) < tol) {
+      pool[i] = pool[i].concat(pool[j].slice(1)); pool.splice(j, 1); again = true; break outer;
+    }
+  }
+  return pool;
+}
+
+// Longest downhill run you can string together from the ways that share a piste name.
+function mainLine(lines) {
+  const n = lines.length, len = lines.map(lineLength); let best = { len: -1 };
+  const walk = (i, seen, line, L) => {
+    if (L > best.len) best = { len: L, line };
+    for (let j = 0; j < n; j++) if (!seen.has(j) && dist(line.at(-1), lines[j][0]) < 95 && elev(lines[j].at(-1)) <= elev(line.at(-1)) + 5) walk(j, new Set(seen).add(j), line.concat(lines[j]), L + len[j]);
+  };
+  for (let i = 0; i < n; i++) walk(i, new Set([i]), lines[i], len[i]);
+  return best.line;
+}
+
+// Lines sharing a name are one piste only if they lie near each other: "1" can exist in two valleys. Biggest group first.
+function together(lines) {
+  const g = lines.map((_, i) => i), top = (i) => (g[i] === i ? i : (g[i] = top(g[i]))), ends = lines.map((l) => [l[0], l.at(-1)]);
+  for (let i = 0; i < lines.length; i++) for (let j = 0; j < lines.length; j++) if (i !== j && top(i) !== top(j) && ends[i].some((p) => lines[j].some((q) => dist(p, q) < 700))) g[top(i)] = top(j);
+  const by = new Map(); lines.forEach((l, i) => (by.get(top(i)) ?? by.set(top(i), []).get(top(i))).push(i)); const len = (k) => k.reduce((t, i) => t + lineLength(lines[i]), 0);
+  return [...by.values()].sort((a, b) => len(b) - len(a));
+}
+
+export function profile(line, step = 25) {
+  const pts = densify(line, step); let d = 0;
+  const raw = pts.map((p, i) => { if (i) d += dist(pts[i - 1], p); return [d, elev(p)]; });
+  return raw.map(([x], i) => { let t = 0, c = 0; for (let k = Math.max(0, i - 1); k <= Math.min(raw.length - 1, i + 1); k++) { t += raw[k][1]; c++; } return [Math.round(x), Math.round(t / c)]; });
+}
+
+// Names in another script keep the original, which is on the signs, with OpenStreetMap's English name first if there is one.
+const bothNames = (name, en) => (name && en && en !== name && !/[A-Za-z]{3}/.test(name) ? `${en} (${name})` : name);
+
+const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+function stats(line) {
+  const pr = profile(line), len = pr.at(-1)[0], z = pr.map((p) => p[1]);
+  const top = Math.max(...z), bottom = Math.min(...z);
+  let steep = 0; // steepest sustained 100 m
+  for (let i = 0; i < pr.length; i++) { let j = i; while (j < pr.length && pr[j][0] - pr[i][0] < 100) j++; if (j < pr.length) steep = Math.max(steep, (z[i] - z[j]) / (pr[j][0] - pr[i][0])); }
+  // which way the slope faces: mean downhill direction of the terrain under the run
+  let ax = 0, ay = 0; const e = 0.0006;
+  for (const [x, y] of densify(line, 60)) { const gx = elev([x - e, y]) - elev([x + e, y]), gy = elev([x, y - e]) - elev([x, y + e]); if (Number.isFinite(gx + gy)) { ax += (gx * K) / KX; ay += gy; } }
+  const face = COMPASS[Math.round(((Math.atan2(ax, ay) * 180) / Math.PI + 360) / 45) % 8];
+  return { len, top, bottom, drop: top - bottom, avg: Math.round(((top - bottom) / Math.max(len, 1)) * 100), max: Math.round(steep * 100), face, profile: pr.filter((_, i) => i % 2 === 0 || i === pr.length - 1) };
+}
+
+export function loadModel() {
+  const all = JSON.parse(fs.readFileSync(resort.file('raw/pistes.json'))).elements, byId = new Map(all.filter((e) => e.type === 'way' && e.tags).map((e) => [e.id, e]));
+  // some resorts put the name and colour on a route relation instead of on the lines themselves
+  for (const r of all) if (r.type === 'relation' && r.tags?.type === 'route' && r.tags['piste:type'] === 'downhill') for (const w of r.members ?? []) {
+    if (w.type !== 'way' || !(w.geometry?.length > 1) || w.geometry.some((p) => !p)) continue;
+    const e = byId.get(w.ref) ?? { type: 'way', id: w.ref, tags: {}, geometry: w.geometry, bounds: { minlon: Math.min(...w.geometry.map((p) => p.lon)), maxlat: Math.max(...w.geometry.map((p) => p.lat)) } };
+    e.tags = { ...r.tags, type: undefined, ...e.tags }; byId.set(w.ref, e);
+  }
+  const els = [...byId.values()].filter((e) => !cfg.skip?.(e));
+  const geom = (e) => e.geometry.map((p) => [p.lon, p.lat]);
+  const nameOf = (e) => bothNames(e.tags['piste:name'] ?? e.tags.name, e.tags['name:en']) ?? e.tags['piste:ref'] ?? e.tags.ref ?? null;
+  const downhill = els.filter((e) => ['downhill', 'connection'].includes(e.tags['piste:type']));
+  const isArea = (e) => e.tags.area === 'yes' || (e.geometry.length > 4 && dist(geom(e)[0], geom(e).at(-1)) < 1);
+  const ways = downhill.filter((e) => !isArea(e));
+  const used = new Set();
+  const match = (rule) => ways.filter((e) => {
+    if (rule.startsWith('way:')) return e.id === +rule.slice(4);
+    const [, nm, , q] = /^([^@#]+)(([@#].*))?$/.exec(rule);
+    if (nameOf(e) !== nm) return false;
+    if (q?.[0] === '@') return (e.bounds.minlon < +q.slice(2)) === (q[1] === '<');
+    if (q?.[0] === '#') return e.tags['piste:difficulty'] === q.slice(1);
+    return e.tags['piste:difficulty'] !== 'freeride';
+  });
+
+  const pistes = [], unmapped = [], segments = [];
+  for (const [sector, list] of Object.entries(OFFICIAL ?? {})) for (const [name, grade, rules, x = {}] of list) {
+    const not = rules.filter((r) => r[0] === '!').map((r) => +r.slice(1));
+    const hit = rules.filter((r) => r[0] !== '!').flatMap((r) => { const m = match(r).filter((e) => !not.includes(e.id)); if (!m.length) throw new Error(`"${name}": no OSM way for ${r}`); return m; });
+    if (!hit.length) { unmapped.push({ name, grade, sector }); continue; }
+    const id = slug(name); const lines = hit.map(geom); hit.forEach((e) => used.add(e.id));
+    const main = mainLine(lines);
+    pistes.push({ id, name, grade, sector, official: true, mainRaw: main, ...(x.n && { ungroomed: true }), ...(x.inferred && { inferred: true }), ...(x.tip && { tip: x.tip }), ...(x.best && { best: x.best }), ...stats(main), lines: lines.map((l) => l.map(r5)) });
+    lines.forEach((line) => segments.push({ line, owner: id }));
+  }
+
+  // Everything else OSM knows about: named pistes missing from the paper map, and unnamed links.
+  // Without a catalogue, these named pistes are the list.
+  const extra = new Map(), links = [], freeride = new Map();
+  for (const e of ways) {
+    if (used.has(e.id)) continue;
+    const d = e.tags['piste:difficulty'], n = nameOf(e), line = geom(e);
+    if (d === 'freeride') { const k = n ?? 'way ' + e.id; (freeride.get(k) ?? freeride.set(k, []).get(k)).push(line); continue; }
+    const g = GRADE[d] ?? 'blue';
+    if (n && e.tags['piste:type'] === 'downhill' && !cfg.unlisted?.test(n)) { const k = n; (extra.get(k) ?? extra.set(k, { g, lines: [], rough: [] }).get(k)).lines.push(line); extra.get(k).rough.push(/^(no|backcountry|mogul)$/.test(e.tags['piste:grooming'] ?? '')); }
+    else { links.push({ grade: g, line: line.map(r5) }); segments.push({ line, owner: 'link:' + g }); }
+  }
+  const listed = pistes.slice(), sectorNear = (p) => !OFFICIAL ? 'all' : listed.map((q) => [Math.min(...q.lines.flat().map((a) => dist(a, p))), q.sector]).sort((a, b) => a[0] - b[0])[0][1];
+  for (const [name, x] of extra) for (const [n, part] of together(x.lines).entries()) {
+    const g = x.g, lines = part.map((k) => x.lines[k]), id = (OFFICIAL ? 'osm-' : '') + slug(name) + (n ? '-' + (n + 1) : ''), main = mainLine(lines);
+    // flat connectors and scraps are not runs
+    if (elev(main[0]) - elev(main.at(-1)) < 5 || (!OFFICIAL && lineLength(main) < 120)) { lines.forEach((line) => { links.push({ grade: g, line: line.map(r5) }); segments.push({ line, owner: 'link:' + g }); }); continue; }
+    pistes.push({ id, name, grade: g, sector: sectorNear(main[main.length >> 1]), official: !OFFICIAL, mainRaw: main, ...(!OFFICIAL && part.every((k) => x.rough[k]) && { ungroomed: true }), ...stats(main), lines: lines.map((l) => l.map(r5)) });
+    lines.forEach((line) => segments.push({ line, owner: id }));
+  }
+  const areas = downhill.filter(isArea).filter((e) => e.tags['piste:difficulty'] !== 'freeride')
+    .map((e) => ({ grade: GRADE[e.tags['piste:difficulty']] ?? 'blue', ring: geom(e).map(r5) }));
+  const parks = els.filter((e) => e.tags['piste:type'] === 'snow_park' && nameOf(e)).map((e) => ({ name: nameOf(e), area: isArea(e), line: geom(e).map(r5) }));
+  const tours = els.filter((e) => e.tags['piste:type'] === 'skitour').map((e) => ({ name: nameOf(e) ?? 'Ski touring trail', line: geom(e).map(r5) }));
+
+  const byLift = new Map();
+  for (const e of els) {
+    const kind = LIFT_KIND[e.tags.aerialway] ?? (e.tags.railway === 'funicular' ? 'Funicular' : null);
+    if (!kind) continue;
+    const k = (bothNames(e.tags.name, e.tags['name:en']) ?? e.tags.ref ?? '#' + e.id) + '|' + kind; (byLift.get(k) ?? byLift.set(k, []).get(k)).push(e);
+  }
+  const lifts = [], ids = new Set();
+  for (const [k, es] of byLift) {
+    const [raw, kind] = k.split('|');
+    let line = joinEnds(es.map(geom), 60).sort((a, b) => lineLength(b) - lineLength(a))[0];
+    if (elev(line[0]) > elev(line.at(-1)) + 10) line = line.slice().reverse();
+    const t = Object.assign({}, ...es.map((e) => e.tags));
+    const name = raw[0] === '#' ? kind : cfg.liftNames?.[raw] ?? raw.replace(cfg.trimLift ?? /$^/, ''), len = Math.round(lineLength(line));
+    let id = slug(name); if (ids.has(id)) id += '-' + slug(kind); for (let n = 2, was = id; ids.has(id); n++) id = `${was}-${n}`; ids.add(id);
+    const sum = es.map((e) => duration(e.tags)).filter(Boolean).reduce((a, b) => a + b, 0);
+    // OSM only times one of Funival's two halves; and a few durations are plainly for part of a line
+    const est = len / LIFT_SPEED[kind] / 60, minutes = sum && sum > est * 0.45 && sum < est * 2.6 ? sum : est;
+    const z0 = Math.round(elev(line[0])), z1 = Math.round(elev(line.at(-1)));
+    lifts.push({ id, name, kind, ...(+t['aerialway:occupancy'] && { seats: +t['aerialway:occupancy'] }), ...(+t['aerialway:capacity'] && { perHour: +t['aerialway:capacity'] }), minutes: +minutes.toFixed(1), len, bottom: z0, top: z1, line: line.map(r5) });
+  }
+  return { pistes, unmapped, links, freeride: [...freeride].map(([name, lines]) => ({ name: name.startsWith('way ') ? null : name, lines: lines.map((l) => l.map(r5)) })), areas, parks, tours, lifts, segments };
+}

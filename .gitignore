@@ -1,0 +1,7 @@
+node_modules/
+.cache/
+.DS_Store
+*.log
+# The official piste map belongs to the resorts: keep it out of this repo
+resorts/tignes-valdisere/maps/
+resorts/tignes-valdisere/paper.mjs

@@ -1,0 +1,66 @@
+<img src="icons/icon.svg" width="96" alt="">
+
+# Pistechio
+
+Piste maps and guided ski routes, for phone, iPad and desktop. It can hold any ski area, and **Tignes – Val d'Isère** is the only one loaded so far. A static web app: no build step to run it, no accounts, no outside services, and it works without signal once a ski area is saved.
+
+- **Home page** to choose the ski area. It lists whatever is in `resorts/`, so today it has one card.
+- **Three views**: a 3D map of every piste and lift, a flat one, and the resort's own paper map if you add it (it belongs to the resort, so it is not in this repo). All of them do the same: tap a piste, filter by colour, follow a route, see where you are, or press **Slope** to colour every piste by how steep it really is.
+- **Routes** (18 for Tignes – Val d'Isère), starting with two for people who only have one day. Each has a timetable from the time you set off, last rides, an elevation profile you can drag along, and a bar on the map that takes you through it step by step or plays it.
+- **Six days, every groomed run**: a day plan that covers all 130 groomed pistes, in the same step-by-step form. Each block fills up as you tick pistes off.
+- **Must-ski**: the 14 best descents, when to ski them, and why.
+- **Every piste**: search, filter by area and colour, sort by length, steepness or height, and tick off. Each resort keeps its own ticks.
+- **Your position** on the map, with the name of the piste you are on. With a route open, the steps move on as you ski. It is worked out on the device, and nothing is sent.
+- **Offline**: "Save for offline" on the home page stores a ski area on the device (20 MB for Tignes – Val d'Isère), and shows when it is complete. Opening an area stores it too.
+- **English and Chinese** (简体中文): switch with one button. Piste, lift and village names stay as they are on the signs.
+- **Nine colour themes** for the guide and the map: Pistechio's own, and eight from open-source palettes: Open Color, Nord, Solarized Light, Gruvbox Light, Catppuccin Latte, Rosé Pine Dawn, and the dark Dracula and Gruvbox Dark. Pistes stay green, blue, red and black in all of them.
+
+It does **not** know what is open today. Lift hours are from one day (30 December 2026) and change. Check the resort's app before you set off.
+
+## Run it
+
+```sh
+npm start        # http://localhost:8080, plus an address for other devices on your Wi-Fi
+```
+
+On this computer, open it once and tap "Save for offline". After that `http://localhost:8080` opens even when the server is off, and Chrome's install button in the address bar gives it its own window. Other devices on the Wi-Fi get the map and routes, but not position or offline use, because their address is not secure.
+
+Position and offline use need HTTPS (or localhost), and offline use does not work when the app is shown inside another site. On iPhone and iPad, add the page to the Home Screen and save from there: Safari can clear saved pages after a week. Any static host works, including GitHub Pages: serve the repository root. Sources and licences are in `NOTICE.md`.
+
+## Add a ski area
+
+```sh
+npm install
+npm run new   -- arolla "Arolla" 7.42 45.99 7.52 46.05   # id, name, box: west south east north
+npm run fetch -- arolla                                  # OpenStreetMap and relief
+npm run build -- arolla                                  # data, 3D terrain, offline list
+npm test
+```
+
+That is enough for a working map, piste list and day plan, anywhere in the world that OpenStreetMap covers well. It gets its own card on the home page, and `#arolla/` links straight to it. Recommended routes, must-ski descents, lift hours, tips, the official map and Chinese write-ups are added by hand: see [`resorts/README.md`](resorts/README.md).
+
+## What is where
+
+| Path | Contents |
+|---|---|
+| `index.html`, `css/`, `js/` | The app. Nothing in it is about one resort |
+| `resorts/<id>/` | Everything about one resort: settings, piste list, routes, translations, maps, data |
+| `resorts/index.json`, `sw.js` | Lists of resorts and of offline files (generated) |
+| `scripts/` | The tools that fetch and build a resort |
+| `tests/` | Checks for every resort, and an invented one that is built from nothing |
+
+## Change something
+
+```sh
+npm run build -- tignes-valdisere   # after changing a resort's files
+npm run build:sw                    # after changing the app
+npm run build:card -- tignes-valdisere  # new picture for the home page (needs Chrome), then build:sw
+npm test                            # data checks
+npm run test:ui                     # drives the app in Chrome, a few checks at a time (AT_ONCE=2 on a slow computer)
+```
+
+The resort name can be left out while there is only one. Interface text for both languages is in `js/i18n.js`. Colour themes are in `css/themes.css`, with a note on how to add one. Timetables, slope colours and following your position are worked out in `js/journey.js`, which needs no browser to test. Saved data still uses the name the app had before, `ski-guide`, so nobody loses their ticks.
+
+## How complete is Tignes – Val d'Isère?
+
+The resort counts 160 pistes. The app has 145 of the names on its map, including all 41 reds and all 29 blacks. "Les Chartreux" is on the paper map but not yet in OpenStreetMap. The rest are short unnamed links and beginner strips, which the map draws as thin lines. The exact lines of "Balmes" and "Bergerie" are inferred. Lengths and gradients are calculated from map and relief data, so they are close estimates.
