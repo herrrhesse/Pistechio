@@ -44,7 +44,7 @@ const sheet = {
 }
 const toast = (t) => { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (el.hidden = true), 4200); };
 
-// ── navigation: the bare address is the home page; #<resort>/ and then routes, best, pistes, info, route-x, piste-x, day-1 ──
+// ── navigation: the bare address is the home page; #<resort>/ and then routes, best, pistes, picture, info, route-x, piste-x, day-1 ──
 // A page without a resort in front (an older link) opens in the resort on screen, or the last one opened, or the first in the list.
 const known = (id) => (areas.some((a) => a.id === id) ? id : null);
 const place = () => { const h = location.hash.slice(1), i = h.indexOf('/'); return { id: i < 0 ? null : known(h.slice(0, i)), h: h.slice(i + 1) }; };
@@ -56,13 +56,14 @@ function route() {
 let frame = null; const show = (lines) => { frame = lines; if (!still) live.fit(lines); };
 const asPick = (steps) => steps.map((s) => (s.lift ? { line: s.line, lift: true } : { line: s.line, grade: P[s.piste]?.grade ?? 'blue', steep: s.z?.length > 1 && s.len ? steepness(s.z, s.len) : null })), ofPiste = (p) => p.lines.map((line, i) => ({ line, grade: p.grade, steep: p.steep[i], whole: true }));
 function render() {
-  const { h } = place(), [, kind, id] = /^(route|piste|day)-(.+)$/.exec(h) ?? []; frame = null; onTick = () => {}; onMap = () => live.pick([]); if (!still) { trip.close(); position.route(null); }
+  const { h } = place(), [, kind, id] = /^(route|piste|day)-(.+)$/.exec(h) ?? []; frame = null; onTick = () => {}; onMap = () => live.pick([]); if (!still) { trip.close(); position.route(null); } if (h !== 'picture') studioParts?.closeStudio();
   if (kind === 'route' && guide.routes.some((r) => r.id === id)) { tab = 'routes'; routeView(guide.routes.find((r) => r.id === id)); }
   else if (kind === 'day' && guide.tour[id - 1]) { tab = 'routes'; dayView(guide.tour[id - 1], +id); }
   else if (kind === 'piste' && P[id]) { if (tab !== 'routes' && tab !== 'best') tab = 'pistes'; pisteView(P[id]); }
+  else if (h === 'picture') { tab = 'pistes'; pictureView(); }
   else { tab = { routes: 'routes', all: 'routes', best: 'best', pistes: 'pistes', info: 'info' }[h] ?? 'routes'; if ((tab === 'routes' && !guide.routes.length && !guide.tour.length) || (tab === 'best' && !guide.must.length)) tab = 'pistes'; ({ routes: routesView, best: bestView, pistes: pistesView, info: infoView })[tab](); }
   if (map) onMap(); for (const b of $$('#tabs button')) b.setAttribute('aria-selected', b.id === 'tab-' + tab);
-  if (still) return; view.scrollTop = h === 'all' ? ($('#plan')?.offsetTop ?? 0) - view.offsetTop : 0; if (kind && phone.matches) sheet.to('half');
+  if (still) return; view.scrollTop = h === 'all' ? ($('#plan')?.offsetTop ?? 0) - view.offsetTop : 0; if ((kind || h === 'picture') && phone.matches) sheet.to('half');
 }
 // Switch language in place: same page, same scroll position, same camera.
 function relabel() { label(); live.relabel(); position.relabel(); $('#toast').hidden = true; if (!guide) return; const top = view.scrollTop; still = true; render(); still = false; view.scrollTop = top; }
@@ -165,10 +166,11 @@ function bestView() {
 const fold = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/gi, 'oe').toLowerCase();
 const runRow = (p, grouped) => `<li><button class="tick" data-tick="${p.id}" aria-pressed="${skied.has(p.id)}" aria-label="${T.skiedOne(esc(p.name))}"><i>${icon('ok')}</i></button><button class="go" data-go="piste-${p.id}"><b>${dot(p.grade, p.ungroomed)}${esc(p.name)}</b><span class="len">${T.len(p.len)}<small>${T.max(p.max)}</small></span><small class="at">${grouped ? T.climb(p.top, p.bottom) : esc(sectorName(p.sector, guide.sectors[p.sector]))}</small></button></li>`;
 const chips = () => GRADES.map((g) => `<button class="chip" data-g="${g}" aria-pressed="${grades.has(g)}">${dot(g)}${T.grade[g]}</button>`).join('');
-let relist = () => {}; const setGrade = (g) => { grades.has(g) ? grades.delete(g) : grades.add(g); for (const b of $$(`[data-g=${g}]`)) b.setAttribute('aria-pressed', grades.has(g)); live.grades(grades); if (tab === 'pistes') relist(); };
+let relist = () => {}; const setGrade = (g) => { grades.has(g) ? grades.delete(g) : grades.add(g); for (const b of $$(`[data-g=${g}]`)) b.setAttribute('aria-pressed', grades.has(g)); live.grades(grades); if (tab === 'pistes') { relist(); if ($('#runs')) onMap(); } };
+const highlight = () => live.pick(guide.pistes.filter((p) => skied.has(p.id) && grades.has(p.grade)).flatMap(ofPiste)); // what you have skied stands out, the rest steps back, as on a route
 function pistesView() {
   const option = (v, t, now) => `<option value="${v}"${v === now ? ' selected' : ''}>${esc(t)}</option>`, sectors = Object.entries(guide.sectors), many = sectors.length > 1, listed = guide.pistes.filter((p) => p.official), length = listed.reduce((t, p) => t + p.len, 0);
-  view.innerHTML = `<h2 class="group" id="count"></h2><div class="prog"></div>
+  view.innerHTML = `<h2 class="group" id="count"></h2><div class="prog"></div><div id="mine"></div>
   <div class="find"><input id="search" type="search" placeholder="${T.search(guide.pistes.length)}" aria-label="${T.searchLabel}" autocomplete="off" value="${esc(q)}">${many ? `<select id="sector" aria-label="${T.sectorLabel}">${option('', T.allSectors, sector)}${sectors.map(([id, s]) => option(id, sectorName(id, s), sector)).join('')}</select>` : ''}<select id="sort" aria-label="${T.sortLabel}">${Object.entries(T.sorts).filter(([k]) => many || k !== 'area').map(([k, t]) => option(k, t, sort)).join('')}</select>
   <div class="chips" role="group" aria-label="${T.showGrades}">${chips()}</div></div><p class="note">${T.filterNote}</p><div id="runs"></div>`;
   const count = () => { $('#count').textContent = T.progress(listed.filter((p) => skied.has(p.id)).length, listed.length); $('.prog', view).innerHTML = GRADES.map((g) => `<i class="${g}" style="--w:${(100 * listed.filter((p) => p.grade === g && skied.has(p.id)).reduce((t, p) => t + p.len, 0)) / length}%"></i>`).join(''); };
@@ -179,7 +181,15 @@ function pistesView() {
       + (off.length ? `<div class="sector"><h3>${T.notOnMap}</h3></div><p class="note">${T.notOnMapNote}</p>${ul(off)}` : '') || `<p style="padding:20px 0">${T.noMatch}</p>`;
   };
   $('#search').oninput = (e) => { q = e.target.value; relist(); }; if (many) $('#sector').onchange = (e) => { sector = e.target.value; relist(); }; $('#sort').onchange = (e) => { sort = e.target.value; relist(); }; $('.find .chips', view).onclick = (e) => { const b = e.target.closest('button'); if (b) setGrade(b.dataset.g); };
-  if (!many && sort === 'area') sort = 'len'; count(); relist(); onTick = count;
+  onMap = highlight;
+  // A picture of what you have skied, and starting again: clearing asks first, and can be undone for a day.
+  let asking = false; const mine = () => {
+    const n = guide.pistes.filter((p) => skied.has(p.id)).length, gone = skied.cleared().length; asking &&= n > 0;
+    $('#mine').innerHTML = asking ? `<p role="alert">${T.clearAsk(n)}</p><div class="row"><button class="primary" data-do="clear">${T.clearYes}</button><button class="ghost" data-do="keep">${T.clearNo}</button></div>`
+      : `${gone ? `<div class="row gone"><p role="status">${T.cleared(gone)}</p><button class="ghost" data-do="undo">${T.undo}</button></div>` : ''}<div class="row"><button class="ghost" data-go="picture">${T.makePicture}</button>${n ? `<button class="ghost" data-do="ask">${T.clearAll}</button>` : ''}</div>`;
+  };
+  $('#mine').onclick = (e) => { const what = e.target.closest('button')?.dataset.do; if (!what) return; asking = what === 'ask'; if (what === 'clear') skied.clear(); if (what === 'undo') skied.restore(); if (what === 'clear' || what === 'undo') relist(); mine(); $(what === 'ask' ? '[data-do=keep]' : what === 'clear' ? '[data-do=undo]' : '[data-do=ask]', view)?.focus({ focusVisible: e.detail === 0 }); };
+  if (!many && sort === 'area') sort = 'len'; count(); mine(); relist(); onTick = () => { count(); mine(); onMap(); };
 }
 
 const sunSide = (f) => (guide.resort.south ? f.replace(/[NS]/, (c) => (c === 'N' ? 'S' : 'N')) : f); // south of the equator the sun is in the north
@@ -194,6 +204,12 @@ function pisteView(piste) {
   ${guide.routes.length ? (routes.length ? `<h3>${T.onRoutes}</h3><div class="chips">${routes.map((r) => `<button class="chip" data-go="route-${r.id}">${dot(r.level)}${esc(r.title)}</button>`).join('')}</div>` : `<p class="note">${T.offRoutes}</p>`) : ''}`;
   drawProfile($('.profile', view), [{ grade: p.grade, len: p.len, z: p.profile.map((a) => a[1]) }]);
   onMap = () => live.pick(ofPiste(p)); show(p.lines);
+}
+
+// ── the picture of what you have skied ──
+let studioParts; function pictureView() {
+  onMap = highlight; const page = { view, id: here, home, guide, ctx, esc, back: back('pistes', T.allPistes), toast }; if (studioParts) return studioParts.studio(page);
+  view.innerHTML = page.back; import('./studio.js').then((m) => { studioParts = m; if (here === page.id && place().h === 'picture') { view.scrollTop = 0; pictureView(); } }, (e) => { console.error(e); toast(T.pictureFailed); });
 }
 
 // ── good to know ────────────────────────────────────────────────────────────────────────
@@ -248,7 +264,7 @@ theme.onChange(() => live.repaint());
 // ── opening a ski area, and starting ─────────────────────────────────────────────────────
 const notice = (key) => { const el = $('#loading'); el.dataset.t = key; el.textContent = T[key]; el.hidden = false; };
 async function openArea(id) {
-  trip.close(); position.off(); position.route(null); closeMap(); paper.close(); document.body.classList.remove('plainpaper'); map = window.skiMap = null; guide = ctx = null; frame = null; tab = q = sector = ''; sort = 'area'; view.innerHTML = ''; $('#toast').hidden = true;
+  studioParts?.closeStudio(); trip.close(); position.off(); position.route(null); closeMap(); paper.close(); document.body.classList.remove('plainpaper'); map = window.skiMap = null; guide = ctx = null; frame = null; tab = q = sector = ''; sort = 'area'; view.innerHTML = ''; $('#toast').hidden = true;
   here = id; home = `resorts/${id}/`; side = memory.get('side.' + id) ?? ''; memory.set('area', id); setResort({ name: '' }); label(); setMode('3d'); $('#mPaper').hidden = true; $('#food').setAttribute('aria-pressed', false); notice('loading');
   const stale = () => here !== id;
   try {

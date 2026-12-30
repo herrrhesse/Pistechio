@@ -9,9 +9,10 @@ Piste maps and guided ski routes, for phone, iPad and desktop. It can hold any s
 - **Routes** (18 for Tignes – Val d'Isère), starting with two for people who only have one day. Each has a timetable from the time you set off, last rides, an elevation profile you can drag along, and a bar on the map that takes you through it step by step or plays it.
 - **Six days, every groomed run**: a day plan that covers all 130 groomed pistes, in the same step-by-step form. Each block fills up as you tick pistes off.
 - **Must-ski**: the 14 best descents, when to ski them, and why.
-- **Every piste**: search, filter by area and colour, sort by length, steepness or height, and tick off. Each resort keeps its own ticks.
+- **Every piste**: search, filter by area and colour, sort by length, steepness or height, and tick off. What you have ticked stands out on the map, in every view. Each resort keeps its own ticks. "Clear all ticks" asks first and can be undone for a day.
+- **A picture of what you have skied**: "Make a picture" on the Pistes page draws the ticked pistes in one of five frames (goggles, lift pass, topo map, poster, lines), each in several colours and three shapes, with your own title and line. It is drawn on the device, also without signal, from the terrain and piste lines in this repo, never from the official map. It is saved as a JPEG 2160 pixels wide; on iPhone and iPad it goes to Photos through the share sheet, which needs HTTPS. Without that, press and hold the picture.
 - **Your position** on the map, with the name of the piste you are on. With a route open, the steps move on as you ski. It is worked out on the device, and nothing is sent.
-- **Offline**: "Save for offline" on the home page stores a ski area on the device (20 MB for Tignes – Val d'Isère), and shows when it is complete. Opening an area stores it too.
+- **Offline**: "Save for offline" on the home page stores a ski area on the device (20 MB for Tignes – Val d'Isère), and shows when it is complete. Opening an area stores it too. Saved maps and ticks stay after a refresh or a restart, and the app asks the browser to protect them. They belong to one browser and one address, and clearing site data removes them.
 - **English and Chinese** (简体中文): switch with one button. Piste, lift and village names stay as they are on the signs.
 - **Nine colour themes** for the guide and the map: Pistechio's own, and eight from open-source palettes: Open Color, Nord, Solarized Light, Gruvbox Light, Catppuccin Latte, Rosé Pine Dawn, and the dark Dracula and Gruvbox Dark. Pistes stay green, blue, red and black in all of them.
 
@@ -59,7 +60,7 @@ npm test                            # data checks
 npm run test:ui                     # drives the app in Chrome, a few checks at a time (AT_ONCE=2 on a slow computer)
 ```
 
-The resort name can be left out while there is only one. Interface text for both languages is in `js/i18n.js`. Colour themes are in `css/themes.css`, with a note on how to add one. Timetables, slope colours and following your position are worked out in `js/journey.js`, which needs no browser to test. Saved data still uses the name the app had before, `ski-guide`, so nobody loses their ticks.
+The resort name can be left out while there is only one. Interface text for both languages is in `js/i18n.js`. Colour themes are in `css/themes.css`, with a note on how to add one. The frames of the picture are in `js/picture.js` (colours at the top, one function for each frame), its page in `js/studio.js`. Timetables, slope colours and following your position are worked out in `js/journey.js`, which needs no browser to test. Saved data still uses the name the app had before, `ski-guide`, so nobody loses their ticks.
 
 ## How complete is Tignes – Val d'Isère?
 

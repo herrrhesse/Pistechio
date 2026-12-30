@@ -6,6 +6,7 @@ import { memory } from './store.js';
 
 const km = (m) => (m / 1000).toFixed(1), ten = (m) => Math.round(m / 10) * 10, num = (n) => n.toLocaleString('en-GB');
 const RELIEF = { ign: 'IGN RGE ALTI, AWS Terrain Tiles (Mapzen)', aws: 'AWS Terrain Tiles (Mapzen)' };
+const RELIEF_SHORT = { ign: ['IGN', 'Mapzen'], aws: ['Mapzen'] };
 const MONTHS = 'January February March April May June July August September October November December'.split(' '), date = { en: (d) => `${+d.slice(8)} ${MONTHS[d.slice(5, 7) - 1]} ${d.slice(0, 4)}`, zh: (d) => `${d.slice(0, 4)} 年 ${+d.slice(5, 7)} 月 ${+d.slice(8)} 日` };
 const link = (u, t) => `<a href="${u}" rel="noopener">${t}</a>`;
 
@@ -56,6 +57,14 @@ export const TEXT = {
     coverageOsm: 'The pistes come from OpenStreetMap. It can miss runs or lag behind the resort’s own map, so take that map along too.', unlinked: 'Not in the plan', unlinkedNote: 'These have no clear lift access in the map data. You may need to walk or traverse to reach them.',
     day: (n, t) => `Day ${n}${t ? ': ' + t : ''}`, dayTitle: (t) => t,
     extras: 'Ungroomed extras', extrasNote: 'Runs in the same area that are not groomed, for when they are open and the snow is good.',
+    // the picture of what you have skied, and starting again
+    makePicture: 'Make a picture', clearAll: 'Clear all ticks', clearAsk: (n) => (n === 1 ? 'Clear your one tick?' : `Clear all ${n} ticks?`), clearYes: 'Clear them', clearNo: 'Keep them', cleared: (n) => `${n} ${n === 1 ? 'tick' : 'ticks'} cleared.`, undo: 'Undo',
+    pictureOf: 'Your picture', pictureNone: 'The picture shows the pistes you have skied. Tick a few in the list first.', pictureTick: 'Go to the list', pictureAlt: (n, resort) => `Picture for sharing: ${n} skied ${n === 1 ? 'piste' : 'pistes'} in ${resort}`,
+    savePicture: 'Save picture', savePhotos: 'Save to Photos', saveHow: { file: (w, h) => `Saved as a JPEG, ${w} × ${h} pixels.`, sheet: () => 'Opens the share sheet. Choose “Save Image” to put it in Photos.', hold: () => 'Press and hold the picture, then choose “Save to Photos”.' },
+    pictureHold: 'Press and hold the picture, then choose “Save to Photos”.', pictureSaved: 'The picture is in your downloads.', pictureFailed: 'The picture could not be made. Try again.',
+    frames: 'Frame', frame: { nut: 'Goggles', pass: 'Lift pass', topo: 'Topo map', poster: 'Poster', lines: 'Lines' }, colours: 'Colours', look: { pistachio: 'Pistachio', snow: 'Snow', sunset: 'Sunset', night: 'Night', patrol: 'Patrol', glacier: 'Glacier', black: 'Black', paper: 'Paper', blueprint: 'Blueprint', slate: 'Slate', bluebird: 'Bluebird', dawn: 'Dawn', dusk: 'Dusk', alpine: 'Alpine', ink: 'Ink', orange: 'Orange', blue: 'Blue' },
+    shape: 'Shape', shapes: { post: 'Portrait 4:5', square: 'Square 1:1', story: 'Tall 9:16' }, words: 'Text', titleField: 'Title', lineField: 'Your line, such as a date or names', onIt: 'On the picture', shown: { pistes: 'Pistes skied', km: 'Kilometres', down: 'Metres down', colours: 'By colour', rest: 'Other pistes', names: 'Piste names' }, areaShown: 'Area', areaAll: 'Whole resort', areaMine: 'Around my pistes', today: date.en,
+    onPicture: { pistes: (n, all) => [num(n), all ? `of ${num(all)} pistes` : n === 1 ? 'piste' : 'pistes'], km: (m) => [m < 9950 ? km(m) : num(Math.round(m / 1000)), 'km of pistes'], down: (m) => [num(ten(m)), 'm down'], grade: { green: 'green', blue: 'blue', red: 'red', black: 'black' }, credit: (relief) => ['© OpenStreetMap', ...(relief ? RELIEF_SHORT[relief] : [])].join(', ') },
     // safety
     patrol: 'Ski patrol', patrolNote: 'Give the piste name and the number on the nearest marker pole.', emergency: (r) => (r.emergency === '112' ? 'European emergency' : 'Emergency'), before: 'Before you set off', lastLifts: 'Last lifts home', lastNote: (d) => `From the resort’s status page on ${date.en(d)}. Hours change and lifts can close early, so leave at least 30 minutes to spare.`, openNow: 'See what is open now', lastTo: (to, lifts) => `${to ? `To ${to}: ` : ''}${lifts}`, counted: 'What is counted',
     beforeTips: (r) => [
@@ -124,6 +133,14 @@ export const TEXT = {
     coverageOsm: '雪道数据来自 OpenStreetMap，可能有遗漏，也可能比雪场官方图旧，请同时带上官方雪道图。', unlinked: '未列入计划', unlinkedNote: '地图数据中没有明确的缆车可以到达这些雪道，可能需要步行或横切才能到。',
     day: (n, t) => `第 ${n} 天${t ? '：' + t : ''}`, dayTitle: (t) => t.replace(' & ', ' 与 '),
     extras: '不压雪的附加雪道', extrasNote: '同一区域内不压雪的雪道，适合在开放且雪况好的时候去滑。',
+    // 已滑雪道的图片，以及清除勾选
+    makePicture: '生成图片', clearAll: '清除全部勾选', clearAsk: (n) => `要清除全部 ${n} 个勾选吗？`, clearYes: '清除', clearNo: '保留', cleared: (n) => `已清除 ${n} 个勾选。`, undo: '撤销',
+    pictureOf: '我的图片', pictureNone: '图片上会显示你滑过的雪道。请先在列表里勾选几条。', pictureTick: '去雪道列表', pictureAlt: (n, resort) => `分享图片：在 ${resort} 滑过的 ${n} 条雪道`,
+    savePicture: '保存图片', savePhotos: '存到照片', saveHow: { file: (w, h) => `保存为 JPEG，${w} × ${h} 像素。`, sheet: () => '会打开共享菜单，选“存储图像”即可存入“照片”。', hold: () => '长按图片，然后选“存储到‘照片’”。' },
+    pictureHold: '长按图片，然后选“存储到‘照片’”。', pictureSaved: '图片已保存到下载文件夹。', pictureFailed: '图片没有生成，请再试一次。',
+    frames: '边框', frame: { nut: '雪镜', pass: '雪票', topo: '地形图', poster: '海报', lines: '线条' }, colours: '配色', look: { pistachio: '开心果', snow: '雪白', sunset: '日落', night: '夜色', patrol: '巡逻橙', glacier: '冰川蓝', black: '黑色', paper: '纸色', blueprint: '蓝图', slate: '石板', bluebird: '晴空', dawn: '黎明', dusk: '黄昏', alpine: '山林', ink: '墨色', orange: '橙色', blue: '蓝色' },
+    shape: '比例', shapes: { post: '竖版 4:5', square: '方形 1:1', story: '长图 9:16' }, words: '文字', titleField: '标题', lineField: '自己写一行，例如日期或同伴', onIt: '显示内容', shown: { pistes: '雪道数', km: '公里数', down: '落差', colours: '各级数量', rest: '其他雪道', names: '雪道名称' }, areaShown: '范围', areaAll: '整个雪场', areaMine: '我滑过的一带', today: date.zh,
+    onPicture: { pistes: (n, all) => [num(n), all ? `条雪道，共 ${num(all)} 条` : '条雪道'], km: (m) => [m < 9950 ? km(m) : num(Math.round(m / 1000)), '公里雪道'], down: (m) => [num(ten(m)), '米落差'], grade: { green: '绿道', blue: '蓝道', red: '红道', black: '黑道' }, credit: (relief) => ['© OpenStreetMap', ...(relief ? RELIEF_SHORT[relief] : [])].join(', ') },
     patrol: '雪道救援', patrolNote: '请报出雪道名称，以及最近一根标志杆上的编号。', emergency: (r) => (r.emergency === '112' ? '欧洲通用急救电话' : '急救电话'), before: '出发前', lastLifts: '回程的末班缆车', lastNote: (d) => `来自雪场 ${date.zh(d)}的开放表。时间会变，也可能提前关，请至少留出 30 分钟。`, openNow: '查看现在开放的缆车', lastTo: (to, lifts) => `${to ? `回 ${to}：` : ''}${lifts}`, counted: '哪些算进去了',
     beforeTips: (r) => [
       `本指南不知道今天哪些设施开放。请在雪场的 App 或网站查看缆车、雪道和压雪情况${r.links.length ? `：${r.links.map(([t, u]) => link(u, t)).join('、')}` : ''}。`,
