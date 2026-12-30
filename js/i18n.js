@@ -15,10 +15,10 @@ export const TEXT = {
     // page furniture (index.html, data-t and data-label)
     title: (r) => (r.name ? `${r.name} · Pistechio` : 'Pistechio'), other: '中文', otherLabel: '切换到中文',
     mapArea: 'Map', guideArea: 'Guide', viewGroup: 'Map view', flat: 'Flat', paper: 'Paper', paperArea: (r) => `Official piste map ${r.season ?? ''}`.trim(),
-    paperNote: (r) => `Official map ${r.season ? r.season + ' ' : ''}© ${r.map?.credit ?? r.name}`, paperPdf: 'Resort PDF', paperLink: 'Paper: the official map, a PDF on the resort’s own site', paperOffline: 'The paper map is on the resort’s own site, so it needs a connection.',
+    paperNote: (r) => `Official map ${r.season ? r.season + ' ' : ''}© ${r.map?.credit ?? r.name}`, paperPdf: 'Resort PDF',
     zoomIn: 'Zoom in', zoomOut: 'Zoom out', home: 'Show the whole ski area', locate: 'Show my position', locateOff: 'Stop showing my position', locateBack: 'Back to my position', food: 'Show restaurants, toilets and viewpoints',
     grip: 'Expand or collapse the guide', routes: 'Routes', best: 'Must-ski', pistes: 'Pistes', info: 'Good to know', credits: 'Map credits', themes: 'Colour theme', themesNote: 'Piste colours keep their meaning in every theme, to match the signs.', tagline: 'Piste maps and guided ski routes', areas: 'Choose a ski area', allMaps: 'All maps', brand: 'Pistechio, all maps', areaLead: (p, l, a, b) => `${p} pistes and ${l} lifts between ${num(a)} and ${num(b)}\u00a0m.`, save: (mb) => `Download for offline${mb ? ` (${mb} MB)` : ''}`, saving: (p) => `Downloading… ${p}%`, saveDone: 'Available offline', saveMore: 'Download incomplete. Continue', saveNo: 'Needs a connection. Maps can’t be downloaded from this page.', saveHttp: 'Can’t be downloaded from this address. Offline use needs https, or localhost on the computer that runs it.', saveApple: 'First add this page to the Home Screen, then open it there and download. Safari can clear downloaded maps after a week.', savedToast: 'This map is now available offline.', areaNow: 'Last opened', areaFacts: (p, l) => [`${p} pistes`, `${l} lifts`], areaHeights: (a, b) => `${num(a)} to ${num(b)} m`,
-    loading: 'Loading the mountain…', noWebgl: 'The 3D map needs WebGL, which this browser has turned off. The guide still works.', noData: 'The guide could not load its data. Check your connection and reload.',
+    loading: 'Loading the mountain…', noWebgl: 'The map needs WebGL, which this browser has turned off. The guide still works.', noData: 'The guide could not load its data. Check your connection and reload.',
     // units
     m: (n) => `${num(n)} m`, climb: (a, b) => `${num(a)} → ${num(b)} m`, len: (m) => (m > 950 ? `${km(m)} km` : `${ten(m)} m`), km: (m) => `${km(m)} km`,
     // grades
@@ -77,10 +77,10 @@ export const TEXT = {
     using: 'Using your position',
     usingTips: ['Tap the target button on the map: the purple dot is you. With a route open, the steps move on as you ski, and you can still change them by hand.', 'It pauses when the screen locks and carries on when you come back.', 'Expect to be 5 to 20 m off, and more in tunnels and forest. At junctions, follow the signs on the mountain.', 'Your position stays on this device.'],
     readingTips: (r, dir) => [
-      `In 3D the map opens looking ${T.looking[dir]}${r.map?.sameWay ? ', the same way round as the paper map' : ''}. Tilt with two fingers, or right-drag with a mouse.`,
+      `The map opens flat, with north at the top. In 3D you look ${T.looking[dir]}${r.map?.sameWay ? ', the same way round as the printed piste map' : ''}: tilt with two fingers, or right-drag with a mouse.`,
       `${T.dashed} Thin lines are unnamed links. Dark lines with ticks are lifts.`,
       'The Slope button colours every piste by how steep it really is. That tells you more than its official colour.',
-      ...(r.map?.lines ? ['The Paper view works like the other two: tap a piste or a lift, filter by colour, or follow a route on it. It is a drawing, so your position on it is approximate.'] : r.map?.pdf ? ['Paper opens the official map, a PDF on the resort’s own site. It needs a connection and is not part of the offline download.'] : []),
+      ...(r.map?.lines ? ['The Paper view works like the other two: tap a piste or a lift, filter by colour, or follow a route on it. It is a drawing, so your position on it is approximate.'] : []),
       'On a phone, use your browser’s “Add to Home Screen”. After one full visit, the guide is also available offline.',
     ],
     sources: 'Where the data comes from',
@@ -98,10 +98,10 @@ export const TEXT = {
   zh: {
     title: (r) => (r.name ? `${r.name} · Pistechio` : 'Pistechio'), other: 'EN', otherLabel: 'Switch to English',
     mapArea: '地图', guideArea: '指南', viewGroup: '地图视图', flat: '平面', paper: '纸质', paperArea: (r) => `${r.season ? r.season + ' 雪季' : ''}官方雪道图`,
-    paperNote: (r) => `${r.season ? r.season + ' 雪季' : ''}官方雪道图 © ${r.map?.credit ?? r.name}`, paperPdf: '雪场 PDF', paperLink: '纸质：雪场官网上的官方雪道图（PDF）', paperOffline: '纸质雪道图在雪场官网上，需要联网才能打开。',
+    paperNote: (r) => `${r.season ? r.season + ' 雪季' : ''}官方雪道图 © ${r.map?.credit ?? r.name}`, paperPdf: '雪场 PDF',
     zoomIn: '放大', zoomOut: '缩小', home: '显示整个雪场', locate: '显示我的位置', locateOff: '关闭定位', locateBack: '回到我的位置', food: '显示餐厅、厕所和观景点',
     grip: '展开或收起指南', routes: '路线', best: '必滑', pistes: '雪道', info: '须知', credits: '地图来源', themes: '配色主题', themesNote: '在所有主题中，雪道颜色的含义都不变，与雪场标识一致。', tagline: '雪道地图与导滑路线', areas: '选择滑雪场', allMaps: '全部地图', brand: 'Pistechio，全部地图', areaLead: (p, l, a, b) => `${p} 条雪道，${l} 条缆车，海拔 ${num(a)} 至 ${num(b)}\u00a0米。`, save: (mb) => `下载离线地图${mb ? `（${mb} MB）` : ''}`, saving: (p) => `正在下载… ${p}%`, saveDone: '可离线使用', saveMore: '下载未完成，继续', saveNo: '需要联网。在此页面无法下载离线地图。', saveHttp: '从这个地址无法下载。离线使用需要 https 网址，或在运行它的电脑上用 localhost 打开。', saveApple: '请先将此页面添加到主屏幕，再从主屏幕打开并下载。Safari 可能会在一周后清除已下载的地图。', savedToast: '这张地图现在可以离线使用了。', areaNow: '上次打开', areaFacts: (p, l) => [`${p} 条雪道`, `${l} 条缆车`], areaHeights: (a, b) => `${num(a)} 至 ${num(b)}\u00a0米`,
-    loading: '正在加载雪山……', noWebgl: '3D 地图需要 WebGL，但此浏览器已将其关闭。指南仍可使用。', noData: '无法加载指南数据。请检查网络后刷新页面。',
+    loading: '正在加载雪山……', noWebgl: '地图需要 WebGL，但此浏览器已将其关闭。指南仍可使用。', noData: '无法加载指南数据。请检查网络后刷新页面。',
     m: (n) => `${num(n)}\u00a0米`, climb: (a, b) => `${num(a)} → ${num(b)}\u00a0米`, len: (m) => (m > 950 ? `${km(m)}\u00a0公里` : `${ten(m)}\u00a0米`), km: (m) => `${km(m)}\u00a0公里`,
     grade: { green: '绿道', blue: '蓝道', red: '红道', black: '黑道' }, dot: { green: '绿道', blue: '蓝道', red: '红道', black: '黑道' },
     level: { green: '简单（绿道）', blue: '中等（蓝道）', red: '困难（红道）', black: '非常困难（黑道）' },
@@ -152,10 +152,10 @@ export const TEXT = {
     using: '定位怎么用',
     usingTips: ['点地图上的准星按钮，紫色圆点就是你。打开一条路线后，步骤会跟着你往前走，也可以随时手动翻。', '锁屏时定位会暂停，回到本页后自动继续。', '误差通常有 5 到 20 米，隧道和林间更大。岔路口请以现场路牌为准。', '你的位置只留在这台设备上。'],
     readingTips: (r, dir) => [
-      `3D 地图打开时朝${T.looking[dir]}看${r.map?.sameWay ? '，与纸质图方向一致' : ''}。用双指或按住鼠标右键拖动可以调整倾斜角度。`,
+      `地图打开时是平面图，上方为北。切换到 3D 后朝${T.looking[dir]}看${r.map?.sameWay ? '，与雪场印制的雪道图方向一致' : ''}，用双指或按住鼠标右键拖动可以调整倾斜角度。`,
       `${T.dashed}细线是没有名称的连接道。带短横的深色线是缆车。`,
       '“坡度”按钮会按实际陡峭程度给每条雪道上色，比官方颜色更能说明难度。',
-      ...(r.map?.lines ? ['“纸质”视图和另外两种一样能用：点雪道或缆车、按颜色筛选、跟着路线走。它是手绘图，所以你在上面的位置只是大概。'] : r.map?.pdf ? ['“纸质”会打开雪场官网上的官方雪道图（PDF）。需要联网，不包含在离线下载里。'] : []),
+      ...(r.map?.lines ? ['“纸质”视图和另外两种一样能用：点雪道或缆车、按颜色筛选、跟着路线走。它是手绘图，所以你在上面的位置只是大概。'] : []),
       '在手机上可使用浏览器的“添加到主屏幕”。完整打开过一次之后，也可以离线使用。',
     ],
     sources: '数据来源',

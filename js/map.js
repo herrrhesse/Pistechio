@@ -74,7 +74,7 @@ export async function createMap(el, home, guide, ctx, on) {
   const pistes = fc(guide.pistes.flatMap((p) => p.lines.map((l) => line(l, { id: p.id, name: p.name, grade: p.grade, nat: !!p.ungroomed, off: p.official }))));
   const places = () => fc(ctx.places.map((l) => ({ type: 'Feature', properties: { kind: l.kind, name: T.place[l.name] ?? l.name, z: l.z }, geometry: { type: 'Point', coordinates: l.p } })));
   const map = new maplibregl.Map({
-    container: el, center: [(SKI[0][0] + SKI[1][0]) / 2, (SKI[0][1] + SKI[1][1]) / 2], zoom: 11.5, pitch: 58, bearing, maxBounds: [[w0, s0], [e0, n0]], minZoom: 9.6, maxZoom: 17, maxPitch: 75, attributionControl: false, fadeDuration: calm ? 0 : 200,
+    container: el, center: [(SKI[0][0] + SKI[1][0]) / 2, (SKI[0][1] + SKI[1][1]) / 2], zoom: 11.5, pitch: on.tilted ? 58 : 0, bearing: on.tilted ? bearing : 0, maxBounds: [[w0, s0], [e0, n0]], minZoom: 9.6, maxZoom: 17, maxPitch: 75, attributionControl: false, fadeDuration: calm ? 0 : 200,
     localIdeographFontFamily: false,
     style: {
       version: 8, transition: { duration: 0, delay: 0 }, // with 3D terrain a colour that fades in stops at its first frame
@@ -121,12 +121,13 @@ export async function createMap(el, home, guide, ctx, on) {
   const api = {
     map,
     async start(yes = true) { // terrain must be in before the camera moves, or it aims at sea level
-      api.set3D(yes);
+      api.set3D(yes); if (!yes) api.overview(0);
       await new Promise((ok) => { map.once('idle', ok); setTimeout(ok, 6000); });
       if (mine !== turn) return never(); api.overview(0);
     },
     set3D(yes) {
-      threeD = yes; map.setTerrain(yes ? { source: 'dem', exaggeration: LIFTED } : null);
+      threeD = yes; for (const by of [map.touchPitch, map.dragRotate]) by[yes ? 'enable' : 'disable'](); // flat stays flat
+      map.setTerrain(yes ? { source: 'dem', exaggeration: LIFTED } : null);
     },
     overview(ms = calm ? 0 : 900) {
       const p = padding(); if (!threeD) return move(flat(SKI, p), ms);
