@@ -6,6 +6,9 @@
 //            "Name@<6.93"    … only west of that longitude (">" for east), for names used twice
 //            "Name#easy"     … only with that OSM difficulty
 //            "way:123"       one specific way
+//            "way:123@>6.96" … only its part east of that longitude ("<" for west), where the name changes along one line
+//            "+way:123"      … a stretch this piste shares with the one it is named after, so that both run through
+//            "!123"          … not this way, though the name fits
 //   extras   n: never groomed ("naturide": secured and marked, but left natural)   inferred: position is our reading
 //            tip: short advice   best: when to ski it
 export const SECTORS = {
@@ -82,19 +85,19 @@ export const OFFICIAL = {
     ['Fontaine Froide', 'red', ['Fontaine Froide']],
     ['Épaule du Charvet', 'black', ['Épaule du Charvet'], { best: 'Morning, in good snow', tip: 'Steep and mogulled. Leave it alone when icy.' }],
     ['Santons', 'red', ['Santons', 'Santons haut'], { best: 'First thing, just groomed', tip: 'A narrow gorge that skis harder than its colour and gets icy and crowded late in the day.' }],
-    ['Face de Bellevarde', 'black', ['Face de Bellevarde'], { best: '12:00–14:00', tip: '1992 Olympic downhill. Icy early and mogulled late: go around midday.' }],
-    ['Stade Olympique', 'black', ['Face#advanced'], { tip: 'Race-course variants on the Face.' }],
+    ['Face de Bellevarde', 'black', ['way:342118175@<6.9656', 'way:228825845', 'way:30721500', '+way:330486957@<6.95075', '+way:211927508@<6.95086'], { best: '12:00–14:00', tip: '1992 Olympic downhill, which runs on into Stade Olympique. Icy early and mogulled late: go around midday.' }],
+    ['Stade Olympique', 'black', ['way:342118175@>6.9656', 'way:52876769'], { tip: 'The lower half of the Olympic Face, down to the village. You can also start it from the top of the Bellevarde Express.' }],
     ['Joseray', 'red', ['Joseray'], { tip: 'The red way down to the village if the Face looks too much.' }],
-    ['La Verte', 'green', ['Verte', 'Verte, Mont Blanc'], { tip: 'A top-of-the-mountain green. Beginners should ride Olympique or Funival back down, as the resort map advises, rather than ski the lower blues.' }],
+    ['La Verte', 'green', ['Verte', 'Verte, Mont Blanc', '!751028414', '!32359617', '!1057189870', '+way:1057189565@>6.9498'], { tip: 'A top-of-the-mountain green. Beginners should ride Olympique or Funival back down, as the resort map advises, rather than ski the lower blues.' }],
     ['3J', 'blue', ['3J']],
-    ['Diebold', 'blue', ['Diebold'], { tip: 'The blue all the way from the summit of Bellevarde to La Daille. Narrow and busy at the end of the day.' }],
+    ['Diebold', 'blue', ['Diebold', 'way:32359617'], { tip: 'The blue all the way from the summit of Bellevarde to La Daille. Narrow and busy at the end of the day.' }],
     ['Orange', 'red', ['Orange'], { best: 'Morning', tip: 'As good as OK and usually quieter, because everyone else goes to OK.' }],
     ['OK', 'red', ['OK', 'Coupe du Monde'], { best: 'First lifts', tip: 'Oreiller-Killy, the Critérium World Cup downhill. Fast rolling red, best on fresh corduroy.' }],
     ['Piste G', 'red', ['G']],
     ['Raye', 'red', ['Raye']],
     ['Les Gamelles', 'red', ['Les Gamelles']],
     ['Critérium', 'blue', ['Critérium', 'Criterium']],
-    ['Borsat', 'green', ['Borsat']],
+    ['Borsat', 'green', ['Borsat', '+way:330481996']],
     ['Fresse', 'green', ['Fresse']],
     ['Mouton', 'blue', ['Moutons']],
     ['Tines', 'blue', ['Les Tines']],
@@ -156,8 +159,8 @@ export const OFFICIAL = {
     ['Lys', 'blue', ['Lys']],
     ['Bergerie', 'blue', ['Accès Merles'], { inferred: 1 }],
     ['Anémone', 'blue', ['Anémone', 'Anemone']],
-    ['Combe', 'blue', ['Combe'], { tip: 'Family favourite straight back to Tignes le Lac.' }],
-    ['Gentiane', 'blue', ['Gentiane']],
+    ['Combe', 'blue', ['Combe', '!1154342601'], { tip: 'Family favourite straight back to Tignes le Lac.' }],
+    ['Gentiane', 'blue', ['Gentiane', 'way:1154342601']],
     ['Joubarbe', 'blue', ['way:894504236', 'way:894504235', 'way:1154342605']],
     ['Œillet', 'black', ['Œillet'], { n: 1 }],
     ['Almes', 'blue', ['Almes']],

@@ -14,6 +14,8 @@
 
 `tignes-valdisere/` uses all of them, so copy from there.
 
+`npm run build` closes breaks of up to 30 m in a piste and names every piste that is still in more than one part. Often the missing stretch is there, but OpenStreetMap gives it only the name of the other piste that uses it: add it in `catalogue.mjs` as `+way:` and its number. The head of `tignes-valdisere/catalogue.mjs` lists all the forms.
+
 ## Settings in `resort.mjs`
 
 | Setting | Meaning |

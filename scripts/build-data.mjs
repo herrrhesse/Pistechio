@@ -242,3 +242,4 @@ fs.writeFileSync(resort.file('data/guide.json'), JSON.stringify(guide));
 fs.writeFileSync(resort.file('data/context.json'), JSON.stringify({ ...feats, labels, places }));
 await writeIndex();
 console.log(`${name}: pistes ${official.length} listed + ${m.pistes.length - official.length} OSM-only · lifts ${m.lifts.length} · routes ${routes.length} covering ${guide.meta.inRoutes} · days ${grand.length} covering ${guide.meta.inTour}${unlinked.length ? ` · ${unlinked.length} not linked to a lift` : ''}`);
+if (m.split.length) console.log(`Drawn in more than one part, with the gap between them:\n${m.split.map((t) => '  ' + t).join('\n')}`);

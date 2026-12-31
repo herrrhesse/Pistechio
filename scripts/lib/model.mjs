@@ -37,6 +37,36 @@ function mainLine(lines) {
   return best.line;
 }
 
+// The part of a line on one side of a longitude, from where it first crosses it.
+function partOf(line, side, lon, rule) {
+  const west = (p) => p[0] < lon, i = line.findIndex((p) => west(p) !== west(line[0])); if (i < 0) throw new Error(`${rule}: the way does not cross that longitude`);
+  const [a, b] = [line[i - 1], line[i]], cut = [lon, a[1] + ((b[1] - a[1]) * (lon - a[0])) / (b[0] - a[0])];
+  return west(line[0]) === (side === '<') ? [...line.slice(0, i), cut] : [cut, ...line.slice(i)];
+}
+
+// Nearest place on a line: [metres, point].
+function nearest(p, line) {
+  let best = [Infinity, p];
+  for (let i = 1; i < line.length; i++) {
+    const [a, b] = [line[i - 1], line[i]], dx = (b[0] - a[0]) * KX, dy = (b[1] - a[1]) * K, k = dx * dx + dy * dy, t = k ? Math.max(0, Math.min(1, ((p[0] - a[0]) * KX * dx + (p[1] - a[1]) * K * dy) / k)) : 0;
+    const q = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], d = dist(p, q); if (d < best[0]) best = [d, q];
+  }
+  return best;
+}
+
+// A piste is drawn as one: where a line stops just short of the next one, its end is taken through to it. Returns what is still apart, in metres.
+const TOUCH = 2, SHORT = 30;
+function connect(lines) {
+  const g = lines.map((_, i) => i), top = (i) => (g[i] === i ? i : (g[i] = top(g[i]))), ends = [];
+  lines.forEach((a, i) => lines.forEach((b, j) => { if (i === j) return; if (a.some((p) => nearest(p, b)[0] < TOUCH)) g[top(i)] = top(j); for (const e of [0, -1]) ends.push([...nearest(a.at(e), b), i, j, e]); }));
+  const apart = [];
+  for (const [d, q, i, j, e] of ends.sort((a, b) => a[0] - b[0])) {
+    if (top(i) === top(j)) continue; g[top(i)] = top(j);
+    if (d > SHORT) apart.push(Math.round(d)); else if (e) lines[i].push(q); else lines[i].unshift(q);
+  }
+  return apart;
+}
+
 // Lines sharing a name are one piste only if they lie near each other: "1" can exist in two valleys. Biggest group first.
 function together(lines) {
   const g = lines.map((_, i) => i), top = (i) => (g[i] === i ? i : (g[i] = top(g[i]))), ends = lines.map((l) => [l[0], l.at(-1)]);
@@ -83,7 +113,7 @@ export function loadModel() {
   const ways = downhill.filter((e) => !isArea(e));
   const used = new Set();
   const match = (rule) => ways.filter((e) => {
-    if (rule.startsWith('way:')) return e.id === +rule.slice(4);
+    if (/^\+?way:/.test(rule)) return e.id === parseInt(rule.split(':')[1]);
     const [, nm, , q] = /^([^@#]+)(([@#].*))?$/.exec(rule);
     if (nameOf(e) !== nm) return false;
     if (q?.[0] === '@') return (e.bounds.minlon < +q.slice(2)) === (q[1] === '<');
@@ -91,12 +121,13 @@ export function loadModel() {
     return e.tags['piste:difficulty'] !== 'freeride';
   });
 
-  const pistes = [], unmapped = [], segments = [];
+  const pistes = [], unmapped = [], segments = [], split = [];
   for (const [sector, list] of Object.entries(OFFICIAL ?? {})) for (const [name, grade, rules, x = {}] of list) {
     const not = rules.filter((r) => r[0] === '!').map((r) => +r.slice(1));
-    const hit = rules.filter((r) => r[0] !== '!').flatMap((r) => { const m = match(r).filter((e) => !not.includes(e.id)); if (!m.length) throw new Error(`"${name}": no OSM way for ${r}`); return m; });
+    const hit = rules.filter((r) => r[0] !== '!').flatMap((r) => { const m = match(r).filter((e) => !not.includes(e.id)); if (!m.length) throw new Error(`"${name}": no OSM way for ${r}`); const [, side, lon] = /^\+?way:\d+@([<>])(.+)$/.exec(r) ?? []; return m.map((e) => ({ e, line: side ? partOf(geom(e), side, +lon, r) : geom(e), shared: r[0] === '+' })); });
     if (!hit.length) { unmapped.push({ name, grade, sector }); continue; }
-    const id = slug(name); const lines = hit.map(geom); hit.forEach((e) => used.add(e.id));
+    const id = slug(name); const lines = hit.map((h) => h.line); hit.forEach((h) => h.shared || used.add(h.e.id));
+    const apart = connect(lines); if (apart.length) split.push(`${name}: ${apart.map((d) => d + ' m').join(', ')}`);
     const main = mainLine(lines);
     pistes.push({ id, name, grade, sector, official: true, mainRaw: main, ...(x.n && { ungroomed: true }), ...(x.inferred && { inferred: true }), ...(x.tip && { tip: x.tip }), ...(x.best && { best: x.best }), ...stats(main), lines: lines.map((l) => l.map(r5)) });
     lines.forEach((line) => segments.push({ line, owner: id }));
@@ -115,9 +146,10 @@ export function loadModel() {
   }
   const listed = pistes.slice(), sectorNear = (p) => !OFFICIAL ? 'all' : listed.map((q) => [Math.min(...q.lines.flat().map((a) => dist(a, p))), q.sector]).sort((a, b) => a[0] - b[0])[0][1];
   for (const [name, x] of extra) for (const [n, part] of together(x.lines).entries()) {
-    const g = x.g, lines = part.map((k) => x.lines[k]), id = (OFFICIAL ? 'osm-' : '') + slug(name) + (n ? '-' + (n + 1) : ''), main = mainLine(lines);
+    const g = x.g, lines = part.map((k) => x.lines[k]), id = (OFFICIAL ? 'osm-' : '') + slug(name) + (n ? '-' + (n + 1) : ''), apart = connect(lines), main = mainLine(lines);
     // flat connectors and scraps are not runs
     if (elev(main[0]) - elev(main.at(-1)) < 5 || (!OFFICIAL && lineLength(main) < 120)) { lines.forEach((line) => { links.push({ grade: g, line: line.map(r5) }); segments.push({ line, owner: 'link:' + g }); }); continue; }
+    if (apart.length) split.push(`${name}: ${apart.map((d) => d + ' m').join(', ')}`);
     pistes.push({ id, name, grade: g, sector: sectorNear(main[main.length >> 1]), official: !OFFICIAL, mainRaw: main, ...(!OFFICIAL && part.every((k) => x.rough[k]) && { ungroomed: true }), ...stats(main), lines: lines.map((l) => l.map(r5)) });
     lines.forEach((line) => segments.push({ line, owner: id }));
   }
@@ -146,5 +178,5 @@ export function loadModel() {
     const z0 = Math.round(elev(line[0])), z1 = Math.round(elev(line.at(-1)));
     lifts.push({ id, name, kind, ...(+t['aerialway:occupancy'] && { seats: +t['aerialway:occupancy'] }), ...(+t['aerialway:capacity'] && { perHour: +t['aerialway:capacity'] }), minutes: +minutes.toFixed(1), len, bottom: z0, top: z1, line: line.map(r5) });
   }
-  return { pistes, unmapped, links, freeride: [...freeride].map(([name, lines]) => ({ name: name.startsWith('way ') ? null : name, lines: lines.map((l) => l.map(r5)) })), areas, parks, tours, lifts, segments };
+  return { pistes, unmapped, links, freeride: [...freeride].map(([name, lines]) => ({ name: name.startsWith('way ') ? null : name, lines: lines.map((l) => l.map(r5)) })), areas, parks, tours, lifts, segments, split };
 }

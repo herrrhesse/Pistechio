@@ -22,6 +22,10 @@ export function checkResort(id, read, exists) {
   check('every piste has its steepness along the way, and the steepest part agrees with the number shown', () => {
     for (const p of g.pistes) { assert.equal(p.steep.length, p.lines.length, p.id); for (const s of p.steep) assert.match(s, /^[0-4]+$/, p.id); const top = Math.max(...p.steep.join('')); if (p.max < 15) assert.ok(top <= 2, `${p.id} ${p.max}% ${top}`); if (p.max >= 50) assert.ok(top >= 3, `${p.id} ${p.max}% ${top}`); }
   });
+  if (g.resort.listed) check('every piste is drawn in one piece', () => {
+    const near = (p, l) => { let best = Infinity; for (let i = 1; i < l.length; i++) { const [a, b] = [l[i - 1], l[i]], dx = (b[0] - a[0]) * KX, dy = (b[1] - a[1]) * 111319, k = dx * dx + dy * dy, t = k ? Math.max(0, Math.min(1, ((p[0] - a[0]) * KX * dx + (p[1] - a[1]) * 111319 * dy) / k)) : 0; best = Math.min(best, m(p, [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t])); } return best; };
+    for (const p of g.pistes) { const [first, ...rest] = p.lines, joined = [first]; for (let more = true; more && rest.length;) { const i = rest.findIndex((l) => joined.some((j) => l.some((q) => near(q, j) < 5) || j.some((q) => near(q, l) < 5))); if ((more = i >= 0)) joined.push(...rest.splice(i, 1)); } assert.equal(rest.length, 0, `${p.name}: ${rest.length} of ${p.lines.length} lines lie apart from the rest`); }
+  });
   check('must-ski descents name pistes that exist, each once', () => { assert.equal(new Set(g.must.map((x) => x.id)).size, g.must.length); for (const x of g.must) { assert.ok(x.title && x.why && x.when && x.pistes.length, x.id); for (const p of x.pistes) assert.ok(P[p], `${x.id}: ${p}`); if (x.source) assert.match(x.source[1], /^https:/, x.id); } });
   check('the day plan has every groomed piste once, and says which it leaves out', () => {
     const run = g.tour.flatMap((d) => d.stops.map((s) => s.piste)), extra = g.tour.flatMap((d) => d.optional);
