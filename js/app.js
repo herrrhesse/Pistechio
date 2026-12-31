@@ -83,28 +83,40 @@ let peek = 0; const preview = (steps) => { clearTimeout(peek); peek = setTimeout
 function label() { // everything on the page that is not a view
   translatePage(); const a = areas.find((x) => x.id === here), atHome = !$('#areas').hidden, last = areas.length > 1 && (here || memory.get('area'));
   if (a) { $('#name').innerHTML = `<span>${esc(a.name)}</span>`; $('#lead').textContent = T.areaLead(a.pistes, a.lifts, a.low, a.top); }
-  const keep = $('#keep'); keep.hidden = !here; keep.dataset.save = here; if (here) keep.innerHTML = saveRow(here); // the same line as on the home page
+  const keep = $('#keep'); keep.hidden = !here; keep.dataset.save = here; // the same line as on the home page
   if (atHome || !guide) document.title = T.title(atHome ? {} : a ?? {});
   $('#grades').innerHTML = GRADES.map((g) => `<button data-g="${g}" aria-pressed="${grades.has(g)}" aria-label="${T.grade[g]}">${dot(g)}<b>${T.grade[g]}</b></button>`).join(''); $('#slopeKey').innerHTML = STEEP.map((c, i) => `<span style="--c:${c}">${T.slopeKey[i]}</span>`).join('');
   if (atHome) $('#areaList').innerHTML = areas.map((r) => `<li><a href="#${r.id}/" data-area="${r.id}">${r.picture ? `<img src="resorts/${r.id}/data/card.webp" width="1200" height="600" alt="">` : `<svg viewBox="0 0 ${r.shape.size.join(' ')}" aria-hidden="true">${['case', ''].map((c) => ALL.map((g) => (r.shape[g] ? `<path class="${c || g}" d="${r.shape[g]}"/>` : '')).join('')).join('')}</svg>`}
-    <div><h3>${esc(r.name)}</h3>${facts([...T.areaFacts(r.pistes, r.lifts), T.areaHeights(r.low, r.top)])}${r.id === last ? `<em>${T.areaNow}</em>` : ''}</div></a><p class="save" data-save="${r.id}">${saveRow(r.id, true)}</p></li>`).join('');
+    <div><h3>${esc(r.name)}</h3>${facts([...T.areaFacts(r.pistes, r.lifts), T.areaHeights(r.low, r.top)])}${r.id === last ? `<em>${T.areaNow}</em>` : ''}</div></a><p class="save" data-save="${r.id}"></p></li>`).join('');
+  saveRows();
 }
-let removing = '', removed = ''; // the area whose card asks "remove?", and the one that was just removed
+let removing = ''; // the area whose card asks "remove?"
+const cardOf = (id) => areas.find((a) => a.id === id);
 function saveRow(id, home) { // removing is only offered on the home page, so that nobody loses the map they are skiing with
   const s = saveState(id); if (s.no) return isSecureContext ? T.saveNo : T.saveHttp;
-  if (home && removing === id && s.kept) return `<span role="alert">${T.removeAsk(s.mb)}${navigator.onLine ? '' : ' ' + T.removeOffline}</span><span class="row"><button class="primary" data-keep="drop">${T.removeYes}</button><button class="ghost" data-keep="no">${T.removeNo}</button></span>`;
-  const drop = home && s.kept ? `<button class="drop" data-keep="ask" aria-label="${T.removeLabel(esc(areas.find((a) => a.id === id).name))}">${T.remove}</button>` : ''; if (isSaved(s)) return `${icon('ok')}<b>${T.saveDone}</b>${drop}`; if (s.busy) return T.saving(s.all ? Math.floor((s.done / s.all) * 100) : 0);
-  return `<button data-keep="get">${icon('down')}${s.failed ? T.saveMore : T.save(s.mb)}</button>${drop}${home && removed === id ? `<small role="status">${T.removed}</small>` : ''}${navigator.standalone === false && navigator.maxTouchPoints > 1 ? `<small>${T.saveApple}</small>` : ''}`; // Safari may clear a site after a week, but not a Home Screen app
+  const drop = home && s.kept ? `<button class="drop" data-keep="ask" aria-label="${T.removeLabel(esc(cardOf(id).name))}">${T.remove}</button>` : '';
+  if (isSaved(s)) return `${icon('ok')}<b>${T.saveDone}</b>${drop}`; if (s.busy) return T.saving(s.all ? Math.floor((s.done / s.all) * 100) : 0);
+  return `<button data-keep="get">${icon('down')}${s.failed ? T.saveMore : T.save(s.mb)}</button>${drop}`;
 }
-const saveRows = (id) => { for (const p of $$('.save')) if (!id || p.dataset.save === id) { const had = p.contains(document.activeElement); p.innerHTML = saveRow(p.dataset.save, p.id !== 'keep'); if (had) $('button', p)?.focus({ preventScroll: true }); } };
+// The question lies over the lower part of the card. The row stays as it is underneath, so the card keeps its size.
+const question = (id) => `<div class="ask" role="alertdialog" aria-label="${T.removeLabel(esc(cardOf(id).name))}"><p>${T.removeAsk(esc(cardOf(id).name), saveState(id).mb)}${navigator.onLine ? '' : ' ' + T.removeOffline}</p><div><button class="primary" data-keep="drop">${T.removeYes}</button><button class="ghost" data-keep="no">${T.removeNo}</button></div></div>`;
+function saveRows(id) { // no id: all of them
+  for (const p of $$('.save')) if (!id || p.dataset.save === id) {
+    const home = p.id !== 'keep', card = p.closest('li'), had = (card ?? p).contains(document.activeElement); p.innerHTML = saveRow(p.dataset.save, home); if (!home) continue;
+    const asks = removing === p.dataset.save && saveState(removing).kept; card.querySelector('.ask')?.remove(); if (asks) card.insertAdjacentHTML('beforeend', question(removing)); for (const e of [p, card.querySelector('a')]) e.inert = asks;
+    if (had && !card.contains(document.activeElement)) $(asks ? '[data-keep=no]' : 'button', card)?.focus({ preventScroll: true });
+  }
+  $('#appleNote').hidden = !(navigator.standalone === false && navigator.maxTouchPoints > 1) || !!saveState('').no; // Safari may clear a site after a week, but not a Home Screen app
+}
 addEventListener('click', (e) => {
-  const b = e.target.closest('.save button'); if (!b) return; const p = b.closest('.save'), id = p.dataset.save, what = b.dataset.keep, was = removing; removed = ''; removing = what === 'ask' ? id : '';
-  if (what === 'get') save(id, true); if (what === 'drop') remove(id); if (was && was !== id) saveRows(was); saveRows(id); if (what !== 'get') $(`[data-keep=${what === 'ask' ? 'no' : 'ask'}]`, p)?.focus({ focusVisible: e.detail === 0 });
+  const b = e.target.closest('[data-keep]'); if (!b) return; const card = b.closest('li'), id = (card?.querySelector('.save') ?? b.closest('.save')).dataset.save, what = b.dataset.keep, was = removing; removing = what === 'ask' ? id : '';
+  if (what === 'get') save(id, true); if (what === 'drop') { remove(id); $('#said').textContent = T.removed; } if (was && was !== id) saveRows(was); saveRows(id); if (what !== 'get') $(`[data-keep=${what === 'ask' ? 'no' : 'ask'}]`, card)?.focus({ preventScroll: true, focusVisible: e.detail === 0 });
 });
-onSave((id, now, was) => { if (now.dropped) removed = id; saveRows(id); if (id === here && was?.busy && isSaved(now)) toast(T.savedToast); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && removing) { const was = removing; removing = ''; saveRows(was); } });
+onSave((id, now, was) => { saveRows(id); if (id === here && was?.busy && isSaved(now)) toast(T.savedToast); });
 function showHome(yes) {
   const was = !$('#areas').hidden; document.body.classList.remove('starting'); if (yes) { trip.stop(); position.off(); } if (was === yes) return;
-  removing = removed = ''; $('#areas').hidden = !yes; document.body.classList.toggle('home', yes); for (const s of ['#stage', '#panel']) $(s).inert = yes; label(); (yes ? here && $('#areas') : view)?.focus?.({ preventScroll: true });
+  removing = $('#said').textContent = ''; $('#areas').hidden = !yes; document.body.classList.toggle('home', yes); for (const s of ['#stage', '#panel']) $(s).inert = yes; label(); (yes ? here && $('#areas') : view)?.focus?.({ preventScroll: true });
 }
 
 // ── routes and the day plan ─────────────────────────────────────────────────────────────
