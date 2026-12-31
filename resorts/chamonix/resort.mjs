@@ -1,5 +1,5 @@
-// Everything specific to Chamonix. See resorts/README.md for what each setting does. Only name and bbox are required.
-// First version: names and colours still come from OpenStreetMap. To do: catalogue.mjs, routes.mjs, zh.mjs and lift hours.
+// Everything specific to Chamonix that is not a piste (catalogue.mjs).
+// See resorts/README.md for what each setting does. Only name and bbox are required. To do: routes.mjs, zh.mjs and lift hours.
 
 // OpenStreetMap also has the neighbours inside this box: Saint-Gervais and Megève in the west, Plaine-Joux, the Grand Massif and Sixt in
 // the north-west, and the funicular at Le Châtelard over the Swiss border. Only the ski areas of the Chamonix valley belong here:
@@ -27,32 +27,16 @@ export default {
   // ── tidying the OpenStreetMap data ──
   // Freeride lines are left out: here they are unmarked high-mountain runs over glaciers, such as the Vallée Blanche.
   skip: (w) => !w.bounds || !inValley(w.bounds) || w.tags['piste:difficulty'] === 'freeride' || w.tags['piste:type'] === 'skitour' || /^(goods|station|pylon|construction)$/.test(w.tags.aerialway ?? '') || NOT_A_SKI_LIFT.test(w.tags.name ?? '') || NO_LIFT_THERE.test(w.tags.name ?? '') || LEAVE_OUT.has(w.id),
-  unlisted: /^(Blatière|Grépon|Planards|Stade de slalom|Savoy|Samaran|Le Tourchet|Chosalets|La Pierre à Ric|Pylones|Évettes|Table d'orientation|Variante Hôtel)$/, // drawn as thin links: practice slopes in the villages, each with a lift of its own; the last metres of Pierre à Ric; and short pieces whose name differs from another piste's only by an accent or a capital
+  unlisted: /^(Blatière|Grépon|Planards|Stade de slalom|Savoy|Samaran|Le Tourchet|Chosalets|Baby aux Chosalets|Forêt aux Chosalets|La Pierre à Ric|Retour Planpraz|Bochard|Vormaine 3)$/, // drawn as thin links: practice slopes in the villages, each with a lift of its own; the last metres of Pierre à Ric; and short connectors
 
   // ── "ski it all": the areas are not joined by lifts or pistes, only by bus and train, so each day stays in one ──
   bothWays: ['liaison-brevent-flegere'],
   days: [
-    { title: 'Les Houches: Bellevue & Col de Voza', start: 'bellevue', pistes: [
-      'aillouds', 'bellevue', 'grands-bois', 'kandahar-intermediaire', 'mur-des-epines-intermediaire', 'mur-des-epines-superieur', 'piste-a-leon', 'praz-dru', 'schuss-des-dames', 'stade',
-      'stade-grand-bois', 'variante',
-    ] },
-    { title: 'Les Houches: Prarion & Kandahar', start: 'prarion', pistes: [
-      'abbaye', 'chamois-2', 'col-de-voza', 'ecole', 'fontaines', 'jorland-retour-telepherique', 'kandahar-inferieur-schuss-battendier', 'kandahar-superieur-la-cassure', 'la-cha',
-      'les-aillouds-intermediaire-la-carbotte', 'les-aillouds-retour-telecabine', 'les-aillouds-superieur-col-de-voza', 'maison-neuve', 'melezes', 'mur-des-epines-inferieur',
-      'plan-du-cret-superieur', 'plancerts', 'stade-chamois', 'stade-fis', 'table-d-orientation',
-    ] },
-    { title: 'Brévent & Flégère', start: 'planpraz', pistes: [
-      'acces-flegere', 'acces-tk-floria', 'blanchots-2', 'bouquetins', 'charlanon', 'charles-bozon', 'chavanne', 'col-cornu', 'combe-vioz', 'crochues', 'evettes', 'floria', 'floria-2',
-      'francois-bonlieu', 'index', 'lachenal', 'les-lycopodes', 'les-praz', 'libellules', 'nants', 'pylones', 'remuaz-bas', 'remuaz-haut', 'retour-brevent-bleue', 'retour-flegere',
-      'retour-planpraz-verte', 'sources', 'tetras', 'trappe', 'variante-vioz', 'verte-2000',
-    ] },
-    { title: 'Les Grands Montets', start: 'plan-joran', pistes: [
-      'arolles', 'blanchots', 'bochard', 'bochard-bas', 'bochard-haut', 'chamois', 'combes', 'coqs', 'croix-de-lognan', 'liaison-plan-joran', 'marmottons', 'petit-marmotton', 'pierre-a-ric',
-      'pylones-bas', 'pylones-haut', 'remuaz', 'tabe', 'variante-hotel',
-    ] },
-    { title: 'Balme & Vallorcine', start: 'charamillon', pistes: [
-      'aiguillette', 'alpages', 'arve', 'bechat', 'bechat-esserts', 'belle-place-bas', 'belle-place-haut', 'caisets', 'col', 'ecuries', 'esserts-haut', 'foret-verte', 'grands-champs', 'la-louve',
-      'la-moraine', 'les-crys', 'les-posettes', 'liaison-balme', 'liaison-esserts', 'retour-charamillon', 'solonges-bas', 'solonges-haut', 'stade-balme', 'variante-esserts',
-    ] },
+    { title: 'Les Houches: Bellevue & Col de Voza', start: 'bellevue', sectors: ['bellevue'] },
+    { title: 'Les Houches: Prarion & Kandahar', start: 'prarion', sectors: ['prarion'] },
+    { title: 'Brévent', start: 'planpraz', sectors: ['brevent'] },
+    { title: 'Flégère', start: 'flegere', sectors: ['flegere'] },
+    { title: 'Les Grands Montets', start: 'plan-joran', sectors: ['gmontets'] },
+    { title: 'Balme & Vallorcine', start: 'charamillon', sectors: ['balme', 'vormaine'] },
   ],
 };
