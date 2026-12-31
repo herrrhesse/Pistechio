@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { resort, MID, SOUTH, NORTH, WEST, EAST } from './lib/grid.mjs';
 import { elev, dist, densify, lineLength, K, KX } from './lib/geo.mjs';
 import { loadModel, profile } from './lib/model.mjs';
-import { buildGraph, pathThrough, timeFrom, SPEED, LIFT_WAIT } from './lib/graph.mjs';
+import { buildGraph, pathThrough, travel, SPEED, LIFT_WAIT } from './lib/graph.mjs';
 import { writeIndex } from './lib/paths.mjs';
 
 const { cfg, ROUTES, MUST } = resort;
@@ -135,10 +135,10 @@ for (const p of m.pistes) {
   ends[p.id] = { top: own.reduce((a, b) => (g.N[b].z > g.N[a].z ? b : a)), bottom: own.reduce((a, b) => (g.N[b].z < g.N[a].z ? b : a)) };
 }
 const liftTop = new Map(Object.entries(g.stations).flatMap(([id, s]) => [[s.bottom + '>' + s.top, id], ...(g.bidi.has(id) ? [[s.top + '>' + s.bottom, id]] : [])]));
+const timesFrom = travel(g, gradeOf, (l) => (avoid.includes(l) ? 999 : liftMin(l)), (o) => !piste[o]?.ungroomed), known = new Map(), reach = (n) => known.get(n) ?? known.set(n, timesFrom(n)).get(n);
 function tour(day, tidy = true) {
   const todo = new Set(m.pistes.filter((p) => p.official && !p.ungroomed && day.has(p)).map((p) => p.id));
   const optional = m.pistes.filter((p) => p.official && p.ungroomed && day.has(p)).map((p) => p.id);
-  const cache = new Map(), reach = (n) => cache.get(n) ?? cache.set(n, timeFrom(g, n, gradeOf, (l) => (avoid.includes(l) ? 999 : liftMin(l)), (o) => !piste[o]?.ungroomed)).get(n);
   const T = (a, b) => reach(a).T[b];
   const ids = [...todo], start = g.stations[day.start].bottom;
   // greedy order, then or-opt: move single runs wherever they save time
@@ -178,7 +178,7 @@ function autoDays() { // no day plan written for this resort: start where most p
     const { T, P } = from; let n = ends[id].top, up = 0; if (T[n] >= 600) return false;
     for (; P[n] >= 0; n = P[n]) if (!liftTop.has(P[n] + '>' + n)) up += Math.max(0, g.N[n].z - g.N[P[n]].z); return up <= 40;
   };
-  const scan = lifts.map((l) => { const t = timeFrom(g, g.stations[l.id].bottom, gradeOf, (x) => (avoid.includes(x) ? 999 : liftMin(x)), (o) => !piste[o]?.ungroomed); return { l, ids: todo.filter((p) => easy(p.id, t)).map((p) => p.id) }; });
+  const scan = lifts.map((l) => { const t = reach(g.stations[l.id].bottom); return { l, ids: todo.filter((p) => easy(p.id, t)).map((p) => p.id) }; });
   const { l, ids } = scan.reduce((a, b) => (b.ids.length > a.ids.length || (b.ids.length === a.ids.length && b.l.bottom < a.l.bottom) ? b : a));
   unlinked.push(...todo.map((p) => p.id).filter((id) => !ids.includes(id))); if (!ids.length) return [];
   const has = (set) => (p) => set.includes(p.id), whole = tour({ title: '', start: l.id, has: has(ids) }, false), n = Math.max(1, Math.round(whole.minutes / 300)), size = Math.ceil(ids.length / n), order = whole.stops.map((s) => s.piste);

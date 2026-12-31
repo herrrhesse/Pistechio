@@ -80,21 +80,24 @@ export function pathThrough(g, from, to, prefer = [], avoid = () => false) {
   return out.reverse();
 }
 
-// One-to-all travel time in minutes, lifts included. Returns {T, P} for reconstruction.
-export function timeFrom(g, from, gradeOf, liftMinutes, allowed = () => true) {
-  const n = g.N.length, T = new Float64Array(n).fill(Infinity), P = new Int32Array(n).fill(-1);
-  const up = new Map();
-  for (const [id, s] of Object.entries(g.stations)) { (up.get(s.bottom) ?? up.set(s.bottom, []).get(s.bottom)).push([s.top, liftMinutes(id), id]); if (g.bidi?.has(id)) (up.get(s.top) ?? up.set(s.top, []).get(s.top)).push([s.bottom, liftMinutes(id), id]); }
-  const h = new Heap(); T[from] = 0; h.push(0, from);
-  while (h.size) {
-    const [d, i] = h.pop(); if (d > T[i]) continue;
-    const go = (j, c) => { if (d + c < T[j]) { T[j] = d + c; P[j] = i; h.push(d + c, j); } };
-    for (const [j, m, u, kind, ref] of g.adj[i]) {
-      if (ref && !allowed(ref)) continue;
-      const v = kind === 'ski' ? SPEED[gradeOf(ref)] ?? 3.5 : 1;
-      go(j, m / v / 60 + u * 0.12);
-    }
-    for (const [j, min] of up.get(i) ?? []) go(j, min);
+// Travel times over the whole graph in minutes, lifts included. Returns a function: from one node, {T, P} to all others,
+// P for reconstruction. The costs are worked out once, because a large resort asks for this hundreds of times.
+export function travel(g, gradeOf, liftMinutes, allowed = () => true) {
+  const n = g.N.length, up = new Map();
+  for (const [id, s] of Object.entries(g.stations)) { (up.get(s.bottom) ?? up.set(s.bottom, []).get(s.bottom)).push([s.top, liftMinutes(id)]); if (g.bidi?.has(id)) (up.get(s.top) ?? up.set(s.top, []).get(s.top)).push([s.bottom, liftMinutes(id)]); }
+  const first = new Int32Array(n + 1), to = [], min = [];
+  for (let i = 0; i < n; i++) {
+    for (const [j, m, u, kind, ref] of g.adj[i]) if (!ref || allowed(ref)) { to.push(j); min.push(m / (kind === 'ski' ? SPEED[gradeOf(ref)] ?? 3.5 : 1) / 60 + u * 0.12); }
+    for (const [j, t] of up.get(i) ?? []) { to.push(j); min.push(t); }
+    first[i + 1] = to.length;
   }
-  return { T, P };
+  const TO = Int32Array.from(to), MIN = Float64Array.from(min);
+  return (from) => {
+    const T = new Float64Array(n).fill(Infinity), P = new Int32Array(n).fill(-1), h = new Heap(); T[from] = 0; h.push(0, from);
+    while (h.size) {
+      const [d, i] = h.pop(); if (d > T[i]) continue;
+      for (let k = first[i]; k < first[i + 1]; k++) { const j = TO[k], t = d + MIN[k]; if (t < T[j]) { T[j] = t; P[j] = i; h.push(t, j); } }
+    }
+    return { T, P };
+  };
 }

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { resort } from './grid.mjs';
 import { elev, dist, densify, lineLength, slug, K, KX } from './geo.mjs';
 
-const { cfg, OFFICIAL } = resort;
+const { cfg, OFFICIAL, SECTORS } = resort;
 const GRADE = cfg.grades ?? { novice: 'green', easy: 'blue', intermediate: 'red', advanced: 'black', expert: 'black' };
 const LIFT_KIND = { chair_lift: 'Chairlift', gondola: 'Gondola', mixed_lift: 'Gondola', cable_car: 'Cable car', 't-bar': 'Drag lift', 'j-bar': 'Drag lift', platter: 'Drag lift', drag_lift: 'Drag lift', rope_tow: 'Rope tow', magic_carpet: 'Magic carpet', funicular: 'Funicular' };
 const LIFT_SPEED = { Chairlift: 4.6, Gondola: 5.5, 'Cable car': 8, 'Drag lift': 3, 'Rope tow': 2, 'Magic carpet': 0.8, Funicular: 9 };
@@ -37,11 +37,11 @@ function mainLine(lines) {
   return best.line;
 }
 
-// The part of a line on one side of a longitude, from where it first crosses it.
-function partOf(line, side, lon, rule) {
-  const west = (p) => p[0] < lon, i = line.findIndex((p) => west(p) !== west(line[0])); if (i < 0) throw new Error(`${rule}: the way does not cross that longitude`);
-  const [a, b] = [line[i - 1], line[i]], cut = [lon, a[1] + ((b[1] - a[1]) * (lon - a[0])) / (b[0] - a[0])];
-  return west(line[0]) === (side === '<') ? [...line.slice(0, i), cut] : [cut, ...line.slice(i)];
+// The part of a line on one side of a longitude (">6.9") or a latitude ("^>45.4"), from where it first crosses it.
+function partOf(line, where, rule) {
+  const [, lat, side, value] = /^(\^?)([<>])(.+)$/.exec(where), k = lat ? 1 : 0, at = +value, low = (p) => p[k] < at, i = line.findIndex((p) => low(p) !== low(line[0])); if (i < 0) throw new Error(`${rule}: the way does not cross that ${lat ? 'latitude' : 'longitude'}`);
+  const [a, b] = [line[i - 1], line[i]], cut = [0, 1].map((n) => (n === k ? at : a[n] + ((b[n] - a[n]) * (at - a[k])) / (b[k] - a[k])));
+  return low(line[0]) === (side === '<') ? [...line.slice(0, i), cut] : [cut, ...line.slice(i)];
 }
 
 // Nearest place on a line: [metres, point].
@@ -65,6 +65,15 @@ function connect(lines) {
     if (d > SHORT) apart.push(Math.round(d)); else if (e) lines[i].push(q); else lines[i].unshift(q);
   }
   return apart;
+}
+
+// In a big area one name can exist in several valleys. `valleys` in resort.mjs gives each an outline, and a line or lift belongs
+// to the one that holds the middle of it. What lies outside all of them is another ski area's, and is left out.
+const RINGS = Object.entries(cfg.valleys ?? {});
+function valleyOf(e) {
+  let w = Infinity, s = Infinity, x = -Infinity, n = -Infinity; for (const p of e.geometry) { w = Math.min(w, p.lon); x = Math.max(x, p.lon); s = Math.min(s, p.lat); n = Math.max(n, p.lat); }
+  const lon = (w + x) / 2, lat = (s + n) / 2;
+  return RINGS.find(([, r]) => r.reduce((is, [bx, by], i) => { const [ax, ay] = r.at(i - 1); return ay > lat !== by > lat && lon < ((bx - ax) * (lat - ay)) / (by - ay) + ax ? !is : is; }, false))?.[0];
 }
 
 // Lines sharing a name are one piste only if they lie near each other: "1" can exist in two valleys. Biggest group first.
@@ -114,7 +123,8 @@ export function loadModel() {
     const e = byId.get(w.ref) ?? { type: 'way', id: w.ref, tags: {}, geometry: w.geometry, bounds: { minlon: Math.min(...w.geometry.map((p) => p.lon)), maxlat: Math.max(...w.geometry.map((p) => p.lat)) } };
     e.tags = { ...r.tags, type: undefined, ...e.tags }; byId.set(w.ref, e);
   }
-  const els = [...byId.values()].filter((e) => !cfg.skip?.(e));
+  const valley = new Map(RINGS.length ? [...byId.values()].filter((e) => e.geometry).map((e) => [e, valleyOf(e)]) : []);
+  const els = [...byId.values()].filter((e) => !cfg.skip?.(e) && (!RINGS.length || valley.get(e)));
   for (const [i, l] of (cfg.addLifts ?? []).entries()) els.push({ type: 'way', id: `added-${i}`, tags: { aerialway: l.kind, name: l.name, ...(l.capacity && { 'aerialway:capacity': l.capacity }) }, geometry: l.line.map(([lon, lat]) => ({ lon, lat })) });
   const geom = (e) => e.geometry.map((p) => [p.lon, p.lat]);
   const nameOf = (e) => bothNames(e.tags['piste:name'] ?? e.tags.name, e.tags['name:en']) ?? e.tags['piste:ref'] ?? e.tags.ref ?? null;
@@ -122,8 +132,9 @@ export function loadModel() {
   const isArea = (e) => e.tags.area === 'yes' || (e.geometry.length > 4 && dist(geom(e)[0], geom(e).at(-1)) < 1);
   const ways = downhill.filter((e) => !isArea(e));
   const used = new Set();
-  const match = (rule) => ways.filter((e) => {
+  const match = (rule, home) => ways.filter((e) => {
     if (/^\+?way:/.test(rule)) return e.id === parseInt(rule.split(':')[1]);
+    if (home && valley.get(e) !== home) return false;
     const [, nm, , q] = /^([^@#]+)(([@#].*))?$/.exec(rule);
     if (nameOf(e) !== nm) return false;
     if (q?.[0] === '@') return (e.bounds.minlon < +q.slice(2)) === (q[1] === '<');
@@ -134,7 +145,7 @@ export function loadModel() {
   const pistes = [], unmapped = [], segments = [], split = [];
   for (const [sector, list] of Object.entries(OFFICIAL ?? {})) for (const [name, grade, rules, x = {}] of list) {
     const not = rules.filter((r) => r[0] === '!').map((r) => +r.slice(1));
-    const hit = rules.filter((r) => r[0] !== '!').flatMap((r) => { const m = match(r).filter((e) => !not.includes(e.id)); if (!m.length) throw new Error(`"${name}": no OSM way for ${r}`); const cuts = /^\+?way:/.test(r) ? r.split('@').slice(1) : []; return m.map((e) => ({ e, line: cuts.reduce((l, c) => partOf(l, c[0], +c.slice(1), r), geom(e)), shared: r[0] === '+' })); });
+    const hit = rules.filter((r) => r[0] !== '!').flatMap((r) => { const m = match(r, SECTORS?.[sector]?.valley).filter((e) => !not.includes(e.id)); if (!m.length) throw new Error(`"${name}": no OSM way for ${r}`); const cuts = /^\+?way:/.test(r) ? r.split('@').slice(1) : []; return m.map((e) => ({ e, line: cuts.reduce((l, c) => partOf(l, c, r), geom(e)), shared: r[0] === '+' })); });
     if (!hit.length) { unmapped.push({ name, grade, sector }); continue; }
     const id = slug(name); const lines = hit.map((h) => h.line); hit.forEach((h) => h.shared || used.add(h.e.id));
     const apart = connect(lines); if (apart.length) split.push(`${name}: ${apart.map((d) => d + ' m').join(', ')}`);
@@ -172,7 +183,7 @@ export function loadModel() {
   for (const e of els) {
     const kind = LIFT_KIND[e.tags.aerialway] ?? (e.tags.railway === 'funicular' ? 'Funicular' : null);
     if (!kind) continue;
-    const k = (bothNames(e.tags.name, e.tags['name:en']) ?? e.tags.ref ?? '#' + e.id) + '|' + kind; (byLift.get(k) ?? byLift.set(k, []).get(k)).push(e);
+    const k = (bothNames(e.tags.name, e.tags['name:en']) ?? e.tags.ref ?? '#' + e.id) + '|' + kind + '|' + (valley.get(e) ?? ''); (byLift.get(k) ?? byLift.set(k, []).get(k)).push(e);
   }
   const lifts = [], ids = new Set();
   for (const [k, es] of byLift) {

@@ -133,7 +133,7 @@ function routesView() {
   const strong = days.length && days.every((d) => { const g = new Set(d.stops.map((s) => P[s.piste].grade)); return g.has('red') && g.has('black'); });
   view.innerHTML = (sides.length > 1 ? `<div class="seg${sides.length > 3 ? ' many' : ''}" role="group" aria-label="${T.fromLabel}">${['', ...sides].map((s) => `<button data-side="${esc(s)}" aria-pressed="${s === side}">${s ? T.from(esc(s)) : T.fromAny}</button>`).join('')}</div>` : '')
     + group(T.startWith, of((r) => r.pick))
-    + (days.length ? `<h2 class="group" id="plan">${T.plan(days.length)}</h2><p class="note">${T.planNote(days.reduce((t, d) => t + d.stops.length, 0))}${strong ? ' ' + T.hardNote : ''}</p><div class="cov">${cover()}</div>${days.map(day).join('')}` : '')
+    + (days.length ? `<h2 class="group" id="plan">${T.plan(days.length)}</h2><p class="note">${T.planNote(days.reduce((t, d) => t + d.stops.length, 0), days.length <= 10)}${strong ? ' ' + T.hardNote : ''}</p><div class="cov${days.length > 10 ? ' many' : ''}">${cover()}</div>${days.map(day).join('')}` : '')
     + group(T.easier, of((r) => !r.pick && /green|blue/.test(r.level))) + group(T.reds, of((r) => !r.pick && r.level === 'red')) + group(T.blacks, of((r) => !r.pick && r.level === 'black'));
   const seg = $('.seg', view); if (seg) seg.onclick = (e) => { const b = e.target.closest('button'); if (b) { side = b.dataset.side; memory.set('side.' + here, side); routesView(); } };
   if (hovers.matches) for (const b of $$('.rt', view)) { const [, kind, id] = /^(route|day)-(.+)$/.exec(b.dataset.go), steps = kind === 'day' ? guide.tour[id - 1].steps : guide.routes.find((r) => r.id === id).steps; b.onmouseenter = () => preview(steps); b.onmouseleave = () => preview(null); }

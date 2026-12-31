@@ -19,3 +19,11 @@ test('the starter command refuses bad input', () => {
   const run = (...a) => spawnSync(process.execPath, [fileURLToPath(new URL('../scripts/new-resort.mjs', import.meta.url)), ...a], { env: { ...process.env, RESORTS_DIR: w.resorts }, encoding: 'utf8' });
   for (const a of [[], ['../x', 'X', '1', '1', '1.1', '1.1'], ['a', 'A', '2', '1', '1', '2'], ['a', 'A', '1', '1', '5', '5'], [w.id, 'Again', '1', '1', '1.1', '1.1']]) assert.equal(run(...a).status, 1, a.join(' '));
 });
+test('with `valleys`, one name in two valleys is two pistes, what lies outside is left out, and a way can be cut at a latitude', () => {
+  const dir = path.join(w.resorts, w.id), box = (s, n) => `[[168.86, ${s}], [168.91, ${s}], [168.91, ${n}], [168.86, ${n}]]`;
+  fs.writeFileSync(path.join(dir, 'resort.mjs'), `export default { name: 'Testberg', bbox: [168.86, -44.66, 168.93, -44.60], valleys: { south: ${box(-44.66, -44.63)}, north: ${box(-44.63, -44.60)} } };`);
+  fs.writeFileSync(path.join(dir, 'catalogue.mjs'), "export const SECTORS = { s: { name: 'South', valley: 'south' }, n: { name: 'North', valley: 'north' } };\nexport const OFFICIAL = { s: [['1 (South)', 'blue', ['1']], ['Family', 'red', ['way:3@^>-44.64']]], n: [['1 (North)', 'black', ['1']]] };");
+  const out = spawnSync(process.execPath, [fileURLToPath(new URL('../scripts/build-data.mjs', import.meta.url)), w.id], { env: { ...process.env, RESORTS_DIR: w.resorts }, encoding: 'utf8' }); assert.equal(out.status, 0, out.stderr + out.stdout);
+  const q = Object.fromEntries(w.read(`${w.id}/data/guide.json`).pistes.map((p) => [p.id, p])); assert.equal(q['1-south'].face, 'S'); assert.equal(q['1-north'].face, 'N'); assert.equal(q['1-south'].lines.length, 1);
+  const low = Math.min(...q.family.lines.flat().map((p) => p[1])); assert.ok(Math.abs(low + 44.64) < 1e-4, `cut at the latitude: ${low}`); assert.equal(q.lost, undefined, 'outside every valley');
+});

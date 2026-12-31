@@ -156,6 +156,7 @@ body.onpaper #food,body.onpaper.plainpaper :is(#key,#where,#trip,#locate){displa
 .cov button{position:relative;min-width:24px;overflow:hidden;border-radius:5px;background:var(--track);font-weight:600;font-size:14px;text-align:center}
 .cov button::before{content:"";position:absolute;inset:auto 0 0;height:var(--w);background:var(--mark);opacity:.3}
 .cov span{position:relative}
+.cov.many{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));height:auto}.cov.many button{height:44px} /* more days than fit in one row */
 @media(hover:hover){.cov button:hover{background:var(--mark);color:var(--on-mark)}}
 
 /* one route, one day, one piste */

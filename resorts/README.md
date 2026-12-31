@@ -26,10 +26,11 @@
 | `grades` | Which colour each OpenStreetMap difficulty gets. The default is European: novice green, easy blue, intermediate red, advanced and expert black |
 | `emergency`, `patrol` | Emergency number (112 if left out), and `[who, number as shown, number to dial]` for each patrol. `who` can also be `{ en, zh }` |
 | `links` | `[text, address]` of the resort's own sites |
-| `season`, `official` | Printed season, and the resort's own piste count by colour |
+| `season`, `official` | Printed season, and the resort's own piste count by colour. `official.rest`, in `en` and `zh`, says what the pistes are that are not listed here, if it is not simply that they have no name |
 | `map` | `image` for the Paper view; `lines` for what can be tapped on it; `file` to keep the original, from the address `source` (or `pdf`); `pdf`, the link under the Paper view: check that the site allows links; `credit`. Without the picture there is no Paper button |
 | `bearing` | Direction the 3D view looks, in degrees. Set it to match the paper map. If left out, it looks up the slopes |
 | `villages`, `peaksAbove` | Labels. If left out, they are chosen from OpenStreetMap |
+| `valleys` | For an area of several valleys: `{ id: [[lon, lat], …] }`, an outline for each. A name in the catalogue then only matches lines in the valley of its sector (`valley: 'id'` in `SECTORS`), lifts with the same name in two valleys stay apart, and what lies outside all of them is left out |
 | `osmBox`, `skip`, `unlisted`, `liftNames`, `trimLift` | Tidying: a smaller box for pistes, things to ignore, clearer lift names |
 | `grid` | How many heights per side the camera plans with (48). Use 96 if the 3D opening view cuts off a piste in a narrow valley |
 | `addLifts` | A lift that is on the official map but not in OpenStreetMap: `{ name, kind, capacity, line: [bottom, top] }`, with `kind` as OpenStreetMap writes it, such as `t-bar` |

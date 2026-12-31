@@ -6,7 +6,7 @@
 //            "Name@<6.93"    … only west of that longitude (">" for east), for names used twice
 //            "Name#easy"     … only with that OSM difficulty
 //            "way:123"       one specific way
-//            "way:123@>6.96" … only its part east of that longitude ("<" for west), where the name changes along one line; "@>6.96@<6.97" is what lies between
+//            "way:123@>6.96" … only its part east of that longitude ("<" for west), where the name changes along one line; "@>6.96@<6.97" is what lies between, and "@^>45.4" its part north of that latitude
 //            "+way:123"      … a stretch this piste shares with the one it is named after, so that both run through
 //            "!123"          … not this way, though the name fits
 //   extras   n: never groomed ("naturide": secured and marked, but left natural)   inferred: position is our reading
