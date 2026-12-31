@@ -6,7 +6,7 @@ const R = 111319.49, rad = Math.PI / 180;
 
 export const minutesOf = (t) => { const [h, m] = t.split(':'); return +h * 60 + +m; };
 export const clockText = (t) => { const r = Math.round(t / 5) * 5; return `${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}`; };
-export const hoursOf = (lift) => (lift?.hours ? lift.hours.split('–').map(minutesOf) : null);
+export const hoursOf = (lift, down) => { const h = (down && lift?.hoursDown) || lift?.hours; return h ? h.split('–').map(minutesOf) : null; }; // riding down can go on for longer
 
 // steps as in guide.json: { lift | piste | link, line, len, min, from, to, z }
 export function journey(steps) {
@@ -30,7 +30,7 @@ export function pointAt(j, m) {
 export function timetable(j, lifts, start) {
   let t = start, eaten = start > LUNCH.from - 75; const late = new Set(), laps = j.laps.map((lap) => {
     const left = (j.minutes - j.S[lap[0]].t) * REST, o = { t, lunch: false }; if (!eaten && t >= LUNCH.from && left > LUNCH.rest) { eaten = o.lunch = true; t += LUNCH.long; o.t = t; }
-    for (const i of lap) { const s = j.steps[i], h = s.lift && hoursOf(lifts[s.lift]); if (h) { t = Math.max(t, h[0]); if (i === lap[0]) o.t = t; if (t > h[1]) late.add(i); } t += s.min * REST; }
+    for (const i of lap) { const s = j.steps[i], h = s.lift && hoursOf(lifts[s.lift], s.down); if (h) { t = Math.max(t, h[0]); if (i === lap[0]) o.t = t; if (t > h[1]) late.add(i); } t += s.min * REST; }
     return o;
   });
   return { laps, late, end: t };

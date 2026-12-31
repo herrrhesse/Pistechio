@@ -48,7 +48,7 @@ function addParts(out, parts, seq) {
 }
 function finish(out) { // fold leading links into the piste that follows, then measure
   for (let k = out.length - 2; k >= 0; k--) if (out[k].link && out[k + 1].piste) { out[k + 1].line.unshift(...out[k].line.slice(0, -1)); out[k + 1].min += out[k].min; out.splice(k, 1); }
-  return out.map((s) => {
+  return out.filter((s) => !s.link || lineLength(s.line) > 15).map((s) => { // from one lift to the next inside a station is not a step
     const len = Math.round(lineLength(s.line)), z0 = Math.round(elev(s.line[0])), z1 = Math.round(elev(s.line.at(-1)));
     return { ...s, min: +s.min.toFixed(1), len, from: z0, to: z1, ...(!s.lift && { z: heights(s.line, len) }), line: thin(s.line).map(r5) };
   });
@@ -226,15 +226,15 @@ const osmDate = JSON.parse(fs.readFileSync(resort.file('raw/pistes.json'))).osm3
 const pts = [...m.pistes.flatMap((p) => p.lines.flat()), ...m.lifts.flatMap((l) => l.line)], round = (v) => +v.toFixed(4), ext = (k, f) => round(f(...pts.map((p) => p[k])));
 const uphill = m.pistes.reduce((s, p) => { const a = p.mainRaw[0], b = p.mainRaw.at(-1); return [s[0] + (a[0] - b[0]) * KX, s[1] + (a[1] - b[1]) * K]; }, [0, 0]);
 const bearing = cfg.bearing ?? (Math.round((Math.atan2(uphill[0], uphill[1]) * 180) / Math.PI / 15) * 15 + 360) % 360; // look up the slopes
-const low = Math.min(...m.pistes.map((p) => p.bottom)), GN = 48, ground = Array.from({ length: GN * GN }, (_, i) => Math.round(elev([WEST + ((i % GN) / (GN - 1)) * (EAST - WEST), NORTH - (Math.floor(i / GN) / (GN - 1)) * (NORTH - SOUTH)]) || low));
+const low = Math.min(...m.pistes.map((p) => p.bottom)), GN = cfg.grid ?? 48, ground = Array.from({ length: GN * GN }, (_, i) => Math.round(elev([WEST + ((i % GN) / (GN - 1)) * (EAST - WEST), NORTH - (Math.floor(i / GN) / (GN - 1)) * (NORTH - SOUTH)]) || low));
 const { name, main, season, map, links = [], patrol = [], emergency = '112', text = {}, advice = {}, credits = {}, relief = 'aws', hoursAsOf, lastLifts = [], closed = [], status } = cfg;
 const mapHere = !!map?.image && fs.existsSync(resort.file(map.image)); // without the picture, Paper is a link to the resort's own PDF
-for (const id of [...Object.keys(cfg.hours ?? {}), ...lastLifts.flatMap(([, ids]) => ids)]) if (!lift[id]) problems.push(`hours: unknown lift ${id}`);
+for (const id of [...Object.keys({ ...cfg.hours, ...cfg.hoursDown }), ...lastLifts.flatMap(([, ids]) => ids)]) if (!lift[id]) problems.push(`hours: unknown lift ${id}`);
 for (const id of closed) if (!piste[id]) problems.push(`closed: unknown piste ${id}`);
 const guide = {
   resort: { id: resort.id, name, main, season, ...(map && (mapHere || map.pdf) && { map: { ...(mapHere && { image: map.image, ...(map.lines && fs.existsSync(resort.file(map.lines)) && { lines: map.lines }) }), pdf: map.pdf, credit: map.credit, sameWay: cfg.bearing != null } }), links, patrol, emergency, text, advice, credits, relief, bearing, hoursAsOf, lastLifts, closed, status, south: MID[1] < 0, listed: !!resort.OFFICIAL, bounds: [[ext(0, Math.min), ext(1, Math.min)], [ext(0, Math.max), ext(1, Math.max)]], ground: { box: cfg.bbox, n: GN, z: ground } },
   meta: { osmDate, official: cfg.official, mapped: counts(official), unmapped: m.unmapped, inRoutes: official.filter((p) => covered.has(p.id)).length, inTour: new Set(grand.flatMap((d) => d.stops.map((s) => s.piste))).size },
-  i18n: resort.i18n, sectors: resort.SECTORS ?? { all: { name, side: '' } }, pistes: m.pistes.map(({ mainRaw, ...p }) => ({ ...p, steep: p.lines.map(slopes), lines: p.lines.map((l) => thin(l, 2).map(r5)) })), links: m.links, freeride: m.freeride, areas: m.areas, parks: m.parks, tours: m.tours, lifts: m.lifts.map((l) => ({ ...l, ...(cfg.hours?.[l.id] && { hours: cfg.hours[l.id] }) })), routes, tour: grand, unlinked, must: MUST,
+  i18n: resort.i18n, sectors: resort.SECTORS ?? { all: { name, side: '' } }, pistes: m.pistes.map(({ mainRaw, ...p }) => ({ ...p, steep: p.lines.map(slopes), lines: p.lines.map((l) => thin(l, 2).map(r5)) })), links: m.links, freeride: m.freeride, areas: m.areas, parks: m.parks, tours: m.tours, lifts: m.lifts.map((l) => ({ ...l, ...(cfg.hours?.[l.id] && { hours: cfg.hours[l.id] }), ...(cfg.hoursDown?.[l.id] && { hoursDown: cfg.hoursDown[l.id] }) })), routes, tour: grand, unlinked, must: MUST,
 };
 if (problems.length) { console.error('\nROUTE PROBLEMS\n' + problems.map((p) => ' ✗ ' + p).join('\n')); if (!process.argv.includes('--force')) process.exit(1); }
 fs.mkdirSync(resort.file('data'), { recursive: true });

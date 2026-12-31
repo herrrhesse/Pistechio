@@ -1,8 +1,8 @@
 {
   "name": "pistechio",
-  "version": "3.3.1",
+  "version": "3.4.0",
   "private": true,
-  "description": "Pistechio: piste maps and guided ski routes. Tignes – Val d'Isère and Val Thorens – Orelle are loaded.",
+  "description": "Pistechio: piste maps and guided ski routes. Tignes – Val d'Isère, Val Thorens – Orelle and the Stubai Glacier are loaded.",
   "license": "MIT",
   "type": "module",
   "scripts": {

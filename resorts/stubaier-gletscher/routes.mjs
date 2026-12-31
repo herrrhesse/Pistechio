@@ -1,0 +1,63 @@
+// Curated routes. `steps` alternate lifts ("+id" up, "-id" riding back down) and piste ids.
+// build-data.mjs threads each list through the ski graph and fails if it does not connect.
+// `at` is the start time the timetable opens with; `pick` puts a route under "Start with these".
+const OFFICIAL = ['Stubai Glacier', 'https://www.stubaier-gletscher.com/en/winter/skiing/'];
+
+export const ROUTES = [
+  { id: 'one-day', at: '8:30', pick: true, title: 'Best of the glacier in one day', level: 'red', base: 'Mutterberg', start: '3S Eisgrat I gondola',
+    pitch: 'Groomed reds and blues across all the glaciers: Gaiskarferner first, two long runs to the middle station, then up to 3,210 m for Daunferner and Daunscharte.',
+    when: 'A clear day, on the first gondola at 8:30.',
+    tips: ['High lifts closed by wind? Ski 19 Obere Silberschneid and 20 Untere Silberschneid from Eisgrat instead. They lie lower.', 'Be at Gamsgarten by 16:00. The last gondola down leaves at 16:15.'],
+    steps: ['+3s-eisgrat-i', '+3s-eisgrat-ii', '+schaufeljoch', '12-gaiskarferner', '+pfaffengrat', '16-pfaffenschneid', '+fernau', '14-fernauferner', '21-falwesuna', '+3s-eisgrat-ii', '19-obere-silberschneid', '20-untere-silberschneid', '+gamsgarten-ii', '+eisjoch', '10-windachferner-nord', '+wildspitz', '7-daunferner', '+daunferner-ii', '8-daunenhang', '+daunscharte', '9-kogelferner', '26-daunfernerschuss', '+rotadl', '29-rotadl', '2-steilhang', '1-seeblick', '-gamsgarten-ii', '-gamsgarten-i'] },
+  { id: 'to-the-valley', at: '9:00', pick: true, title: 'The long run down to the valley', level: 'red', base: 'Mutterberg', start: 'Gamsgarten I gondola',
+    pitch: 'From the top of the Wildspitz chair at 3,210 m to the car park at Mutterberg: 7 Daunferner, ski route 35 Wilde Grube, and 28 Skiweg Mutterberg. The resort calls it its longest run and gives 10 km.',
+    when: 'Only when ski route 35 is open. Look at the board at Gamsgarten before you set off.',
+    tips: ['Wilde Grube is a ski route: marked, but not groomed or patrolled. The resort asks for alpine experience or an instructor.', 'Changed your mind? 7 Daunferner also leads to Gamsgarten, where the gondola takes you down.'],
+    steps: ['+gamsgarten-i', '+gamsgarten-ii', '+eisjoch', '10-windachferner-nord', '+wildspitz', '7-daunferner', '35-wilde-grube', '28-skiweg-mutterberg'] },
+  { id: 'glacier-blues', at: '9:00', pick: true, title: 'High blues, glacier by glacier', level: 'blue', base: 'Mutterberg', start: '3S Eisgrat I gondola',
+    pitch: 'Ten blues from Schaufeljoch, the Fernau chair, Rotadl and Eisjoch, without a single red.',
+    when: 'A clear day. The runs from Schaufeljoch and Eisjoch start above 3,100 m, and in cloud you see very little there.',
+    tips: ['4 Schaufelschuss keeps the same steady slope for its whole length. If it feels too steep, stay on the lower runs at Gamsgarten.', '1 Seeblick has a steeper middle part. Take it in wide turns, or leave it for the end of the morning.'],
+    steps: ['+3s-eisgrat-i', '+3s-eisgrat-ii', '+schaufeljoch', '4-schaufelschuss', '17-zufahrt-fernau@.3', '18-bodele-schuss', '+fernau', '15-fernauschuss', '+fernau', '14-fernauferner', '21-falwesuna', '+gamsgarten-ii', '+rotadl', '6-skiweg-eisgrat', '1-seeblick', '+eisjoch', '5-eisjoch', '1-seeblick', '3-seeschuss', '-gamsgarten-ii', '-gamsgarten-i'] },
+  { id: 'first-blues', at: '10:00', title: 'First long blues', level: 'blue', base: 'Mutterberg', start: 'Gamsgarten I gondola',
+    pitch: 'Short, gentle laps at the Murmele chair, then one real descent: 6 Skiweg Eisgrat and 1 Seeblick from the top of Rotadl.',
+    when: 'Any time. You stay close to the Gamsgarten station until the last descent.',
+    tips: ['New to skiing? Start in the practice area beside the Gamsgarten station, with its Kitzlift and magic carpets.', '1 Seeblick has a steeper middle part. Not ready for it? Do another lap at Murmele and ride the gondola down.'],
+    steps: ['+gamsgarten-i', '+gamsgarten-ii', '23-big-family-schuss', '+murmele', '24-skiweg-murmele', '+murmele', '23-big-family-schuss', '+murmele', '+rotadl', '6-skiweg-eisgrat', '1-seeblick', '-gamsgarten-ii', '-gamsgarten-i'] },
+  { id: 'daunferner', at: '9:00', title: 'Daunferner and Daunscharte', level: 'red', base: 'Mutterberg', start: 'Gamsgarten I gondola',
+    pitch: 'Three drag lifts at the back of the glacier, with wide blues and the red 9 Kogelferner. The slopes face away from the sun, so the snow stays cold.',
+    when: 'Any time. Most of these slopes face north and north-east.',
+    tips: ['Every lift here except Rotadl is a drag lift. On a snowboard, plan a rest.', '26 Daunfernerschuss is the direct way back to Gamsgarten. 25 Süd-Ost Tangente brings you to the lifts at its foot.'],
+    steps: ['+gamsgarten-i', '+gamsgarten-ii', '+rotadl', '7-daunferner', '+daunferner-ii', '8-daunenhang', '+daunscharte', '9-kogelferner', '+daunferner-i', '7-daunferner', '26-daunfernerschuss', '25-sud-ost-tangente', '-gamsgarten-ii', '-gamsgarten-i'] },
+  { id: 'silberschneid', at: '9:00', title: 'The reds to the middle station', level: 'red', base: 'Mutterberg', start: '3S Eisgrat I gondola',
+    pitch: '19 Obere Silberschneid and 20 Untere Silberschneid drop almost 600 m from Eisgrat to the middle station. 22 Gamsgarten comes down to the same place, and 16 Pfaffenschneid joins them from the top of the Fernau chair.',
+    when: 'First thing, while the grooming is fresh.',
+    tips: ['Both Silberschneid runs have pitches above 40%. They get icy when it is cold and busy.', 'From the middle station you can go up again to Eisgrat or to Gamsgarten.'],
+    steps: ['+3s-eisgrat-i', '+3s-eisgrat-ii', '19-obere-silberschneid', '20-untere-silberschneid', '+gamsgarten-ii', '22-gamsgarten', '+3s-eisgrat-ii', '17-zufahrt-fernau', '+fernau', '16-pfaffenschneid', '20-untere-silberschneid', '-3s-eisgrat-i'] },
+  { id: 'steep', at: '9:00', title: 'Daunhill and the steep reds', level: 'black', base: 'Mutterberg', start: 'Gamsgarten I gondola',
+    pitch: 'Two laps on 27 Daunhill, the only black piste here, then the steep reds 29 Rotadl and 2 Steilhang.',
+    when: 'Morning. Daunhill faces south-east and gets the first sun.',
+    tips: ['The resort gives a gradient of up to 60% for Daunhill. The steepest part comes soon after the start.', 'The Daunjoch chair runs beside it. Have a look on the way up, then decide.'],
+    steps: ['+gamsgarten-i', '+gamsgarten-ii', '+murmele', '+daunjoch', '27-daunhill', '+daunjoch', '27-daunhill', '24-skiweg-murmele', '+rotadl', '29-rotadl', '2-steilhang', '1-seeblick', '-gamsgarten-ii', '-gamsgarten-i'] },
+  { id: 'ski-routes', at: '9:00', title: 'Five ski routes, for experts', level: 'black', base: 'Mutterberg', start: '3S Eisgrat I gondola',
+    pitch: 'Five of the seven ski routes in one day: 40 Fernau Mauer, 36 Schartenschuss, 37 Steile Zunge, 39 Kanonenrohr and, to finish, 34 Fernau down to the valley.',
+    when: 'In deep, stable snow, and only when all five are open.',
+    tips: ['34 Fernau is marked as an extreme ski route: narrow, with a danger of falling. Ride the gondola down if you are not sure.', 'Ski routes are not groomed or patrolled. Read the avalanche report, do not ski them alone, and stay inside the markers: there can be crevasses beside them.'],
+    steps: ['+3s-eisgrat-i', '+3s-eisgrat-ii', '17-zufahrt-fernau', '+fernau', '40-fernau-mauer', '+gamsgarten-ii', '+rotadl', '7-daunferner', '+daunscharte', '36-schartenschuss', '+daunferner-i', '7-daunferner@.4', '37-steile-zunge', '+eisjoch', '4-schaufelschuss', '17-zufahrt-fernau', '39-kanonenrohr', '34-fernau', '28-skiweg-mutterberg'] },
+];
+
+// The best single descents. `source` is where the advice comes from.
+export const MUST = [
+  { id: 'daunhill', pistes: ['27-daunhill'], title: '27 Daunhill', when: 'Morning', source: OFFICIAL,
+    why: 'The only black piste. The resort calls it its steepest, at up to 60%. It has its own chairlift, so you can ski it again and again.' },
+  { id: 'valley', pistes: ['7-daunferner', '35-wilde-grube', '28-skiweg-mutterberg'], title: '7 Daunferner, 35 Wilde Grube and 28 Skiweg Mutterberg', when: 'When ski route 35 is open', source: OFFICIAL,
+    why: 'From 3,210 m to the valley in one go, about 1,500 m of descent. The middle part is an ungroomed ski route, for people with alpine experience.' },
+  { id: 'silberschneid', pistes: ['19-obere-silberschneid', '20-untere-silberschneid'], title: '19 and 20 Silberschneid', when: 'First thing, just groomed',
+    why: 'Two reds in a row from Eisgrat to the middle station, with almost 600 m of descent and a steep pitch in each of them.' },
+  { id: 'pfaffenschneid', pistes: ['16-pfaffenschneid'], title: '16 Pfaffenschneid', when: 'Morning',
+    why: 'The longest groomed red: 2.2 km from the top of the Fernau chair. It rolls gently for most of the way, then drops steeply near the end.' },
+  { id: 'daunferner', pistes: ['7-daunferner'], title: '7 Daunferner', when: 'Any time: it stays in the shade',
+    why: 'The longest groomed run: 3.1 km of blue from the top of the Wildspitz chair, across the glacier to Gamsgarten.' },
+  { id: 'gaiskarferner', pistes: ['12-gaiskarferner'], title: '12 Gaiskarferner', when: 'Morning, in clear weather',
+    why: 'A red over the ridge from Schaufeljoch, on the sunny side. In autumn the Stubai Zoo snow park is here too.' },
+];

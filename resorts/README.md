@@ -31,10 +31,13 @@
 | `bearing` | Direction the 3D view looks, in degrees. Set it to match the paper map. If left out, it looks up the slopes |
 | `villages`, `peaksAbove` | Labels. If left out, they are chosen from OpenStreetMap |
 | `osmBox`, `skip`, `unlisted`, `liftNames`, `trimLift` | Tidying: a smaller box for pistes, things to ignore, clearer lift names |
+| `grid` | How many heights per side the camera plans with (48). Use 96 if the 3D opening view cuts off a piste in a narrow valley |
+| `addLifts` | A lift that is on the official map but not in OpenStreetMap: `{ name, kind, capacity, line: [bottom, top] }`, with `kind` as OpenStreetMap writes it, such as `t-bar` |
 | `days`, `bothWays`, `avoidLifts` | The day plan by sector, lifts that can be ridden both ways, lifts never to rely on. Without `days` the plan is worked out from the map |
 | `hours`, `hoursAsOf` | Opening hours of each lift, `{ liftId: '9:00–16:30' }`, and the date they were read. Timetables wait for a lift to open and warn when it has closed |
 | `status` | Address of the resort's live list of open lifts and pistes |
-| `lastLifts` | The way home: `[[place, [liftIds]]]`. The times come from `hours` |
+| `hoursDown` | The same for riding a lift down, where that ends at another time. Without it, `hours` counts both ways |
+| `lastLifts` | The way home: `[[place, [liftIds]]]`. The times come from `hoursDown`, or else `hours` |
 | `text`, `advice`, `credits` | Wording that only fits this resort, in `en` and `zh` |
 
 ## Routes

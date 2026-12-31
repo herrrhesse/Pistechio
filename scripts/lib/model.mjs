@@ -106,6 +106,7 @@ export function loadModel() {
     e.tags = { ...r.tags, type: undefined, ...e.tags }; byId.set(w.ref, e);
   }
   const els = [...byId.values()].filter((e) => !cfg.skip?.(e));
+  for (const [i, l] of (cfg.addLifts ?? []).entries()) els.push({ type: 'way', id: `added-${i}`, tags: { aerialway: l.kind, name: l.name, ...(l.capacity && { 'aerialway:capacity': l.capacity }) }, geometry: l.line.map(([lon, lat]) => ({ lon, lat })) });
   const geom = (e) => e.geometry.map((p) => [p.lon, p.lat]);
   const nameOf = (e) => bothNames(e.tags['piste:name'] ?? e.tags.name, e.tags['name:en']) ?? e.tags['piste:ref'] ?? e.tags.ref ?? null;
   const downhill = els.filter((e) => ['downhill', 'connection'].includes(e.tags['piste:type']));
@@ -124,7 +125,7 @@ export function loadModel() {
   const pistes = [], unmapped = [], segments = [], split = [];
   for (const [sector, list] of Object.entries(OFFICIAL ?? {})) for (const [name, grade, rules, x = {}] of list) {
     const not = rules.filter((r) => r[0] === '!').map((r) => +r.slice(1));
-    const hit = rules.filter((r) => r[0] !== '!').flatMap((r) => { const m = match(r).filter((e) => !not.includes(e.id)); if (!m.length) throw new Error(`"${name}": no OSM way for ${r}`); const [, side, lon] = /^\+?way:\d+@([<>])(.+)$/.exec(r) ?? []; return m.map((e) => ({ e, line: side ? partOf(geom(e), side, +lon, r) : geom(e), shared: r[0] === '+' })); });
+    const hit = rules.filter((r) => r[0] !== '!').flatMap((r) => { const m = match(r).filter((e) => !not.includes(e.id)); if (!m.length) throw new Error(`"${name}": no OSM way for ${r}`); const cuts = /^\+?way:/.test(r) ? r.split('@').slice(1) : []; return m.map((e) => ({ e, line: cuts.reduce((l, c) => partOf(l, c[0], +c.slice(1), r), geom(e)), shared: r[0] === '+' })); });
     if (!hit.length) { unmapped.push({ name, grade, sector }); continue; }
     const id = slug(name); const lines = hit.map((h) => h.line); hit.forEach((h) => h.shared || used.add(h.e.id));
     const apart = connect(lines); if (apart.length) split.push(`${name}: ${apart.map((d) => d + ' m').join(', ')}`);

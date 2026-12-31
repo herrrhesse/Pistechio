@@ -33,7 +33,7 @@ export const TEXT = {
     take: (n, kind, down) => (down ? `Ride ${n} back down` : `Take ${n}`), ski: (n, len) => `Ski ${n}${len ? `, ${len}` : ''}`, upTo: (z, last) => `Up to ${num(z)} m${last ? `, last ride ${last}` : ''}. `, downTo: (z) => `Down to ${num(z)} m. `, runNote: (g, drop) => `${g ? g + ', ' : ''}${num(drop)} m down. `, next: (t) => `Next: ${t[0].toLowerCase()}${t.slice(1)}`, atEnd: 'End of the route', back: 'Previous step', forward: 'Next step', stepBar: 'Steps of this route',
     shortLink: 'Short link', comma: ', ', mapLoading: 'The map is still loading',
     // must-ski
-    mustTitle: (n) => `The ${n} best descents`, mustNote: 'In order of recommendation, blacks last.', whenTo: 'When: ', source: 'Source: ', total: (t) => `${t} in all`, steep100: (n) => `steepest 100 m ${n}%`, onMap: 'Show on map',
+    mustTitle: (n) => `The ${n} best descents`, mustNote: (last) => `In order of recommendation${last ? ', blacks last' : ''}.`, whenTo: 'When: ', source: 'Source: ', total: (t) => `${t} in all`, steep100: (n) => `steepest 100 m ${n}%`, onMap: 'Show on map',
     // slope colours
     slope: 'Slope', slopeLabel: 'Colour the pistes by how steep they are', slopeKey: ['<15%', '15–25', '25–35', '35–45', '>45%'],
     // pistes
@@ -112,7 +112,7 @@ export const TEXT = {
     setOff: '出发时间', timesNote: '时间按每趟缆车排队和上车 4 分钟、另加 15% 短暂休息估算，全天路线再加 45 分钟午饭。点任一步，地图就跳到那里。', lunch: '午饭，45 分钟', closedAt: (t) => `${t} 已关`, lastRide: (t) => `末班 ${t}`, late: (name, t) => `按这个速度会错过 ${name} 在 ${t} 的末班。请早点出发，或少滑一段。`,
     take: (n, kind, down) => (down ? `乘 ${n} 下山` : `乘 ${n}`), ski: (n, len) => `滑 ${n}${len ? `，${len}` : ''}`, upTo: (z, last) => `上到 ${num(z)}\u00a0米${last ? `，末班 ${last}` : ''}。`, downTo: (z) => `下到 ${num(z)}\u00a0米。`, runNote: (g, drop) => `${g ? g + '，' : ''}下降 ${num(drop)}\u00a0米。`, next: (t) => `接着${t}`, atEnd: '到终点', back: '上一步', forward: '下一步', stepBar: '路线步骤',
     shortLink: '短连接道', comma: '，', mapLoading: '地图仍在加载',
-    mustTitle: (n) => `最值得滑的 ${n} 段`, mustNote: '按推荐程度排列，黑道在最后。', whenTo: '什么时候滑：', source: '依据：', total: (t) => `合计 ${t}`, steep100: (n) => `最陡百米 ${n}%`, onMap: '在地图上看',
+    mustTitle: (n) => `最值得滑的 ${n} 段`, mustNote: (last) => `按推荐程度排列${last ? '，黑道在最后' : ''}。`, whenTo: '什么时候滑：', source: '依据：', total: (t) => `合计 ${t}`, steep100: (n) => `最陡百米 ${n}%`, onMap: '在地图上看',
     slope: '坡度', slopeLabel: '按陡峭程度给雪道上色', slopeKey: ['<15%', '15–25', '25–35', '35–45', '>45%'],
     search: (n) => `搜索 ${n} 条雪道（原文名称）`, searchLabel: '搜索雪道', showGrades: '显示的难度', skiedOne: (n) => `已滑 ${n}`,
     notOnMap: '官方雪道图上没有的名称', notOnMapNote: '这些名称来自 OpenStreetMap，其中一些是连接道和练习区的当地叫法。', noMatch: '没有匹配的雪道。请换个拼写，或重新打开某个颜色。',
