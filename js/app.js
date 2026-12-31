@@ -131,7 +131,7 @@ function routesView() {
   const day = (d, i) => `<button class="rt" data-go="${d.id}"><span class="num"><small>${T.dayWord}</small>${i + 1}</span><h3>${d.title ? esc(T.dayTitle(d.title)) : T.day(i + 1, '')}</h3>${facts([T.runCount(d.stops.length), T.km(d.distance), T.down(d.descent), T.liftCount(d.lifts), finish(d)])}</button>`;
   const cover = () => days.map((d, i) => { const n = d.stops.filter((s) => skied.has(s.piste)), w = Math.round((100 * n.reduce((t, s) => t + P[s.piste].len, 0)) / len(d)); return `<button data-go="${d.id}" style="flex:${len(d)};--w:${w}%" aria-label="${T.day(i + 1, esc(T.dayTitle(d.title)))}: ${T.done(n.length)}"><span>${i + 1}</span></button>`; }).join('');
   const strong = days.length && days.every((d) => { const g = new Set(d.stops.map((s) => P[s.piste].grade)); return g.has('red') && g.has('black'); });
-  view.innerHTML = (sides.length > 1 ? `<div class="seg" role="group" aria-label="${T.fromLabel}">${['', ...sides].map((s) => `<button data-side="${esc(s)}" aria-pressed="${s === side}">${s ? T.from(esc(s)) : T.fromAny}</button>`).join('')}</div>` : '')
+  view.innerHTML = (sides.length > 1 ? `<div class="seg${sides.length > 3 ? ' many' : ''}" role="group" aria-label="${T.fromLabel}">${['', ...sides].map((s) => `<button data-side="${esc(s)}" aria-pressed="${s === side}">${s ? T.from(esc(s)) : T.fromAny}</button>`).join('')}</div>` : '')
     + group(T.startWith, of((r) => r.pick))
     + (days.length ? `<h2 class="group" id="plan">${T.plan(days.length)}</h2><p class="note">${T.planNote(days.reduce((t, d) => t + d.stops.length, 0))}${strong ? ' ' + T.hardNote : ''}</p><div class="cov">${cover()}</div>${days.map(day).join('')}` : '')
     + group(T.easier, of((r) => !r.pick && /green|blue/.test(r.level))) + group(T.reds, of((r) => !r.pick && r.level === 'red')) + group(T.blacks, of((r) => !r.pick && r.level === 'black'));
@@ -238,12 +238,12 @@ let studioParts; function pictureView() {
 function infoView() {
   const r = guide.resort, m = guide.meta, dir = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(r.bearing / 45) % 8], list = (l) => `<ul class="tips">${l.map((t) => `<li>${t}</li>`).join('')}</ul>`, COLORS = ['#b9e08a', '#ffe94a', '#ff9d2e', '#e3202c;--t:#fff', '#14181d;--t:#fff'], n = guide.pistes.filter((p) => p.official).length;
   view.innerHTML = `<div class="info"><h2>${T.patrol}</h2><p class="note">${T.patrolNote}</p>
-  ${[...r.patrol, [say('emergency'), r.emergency, r.emergency]].map(([who, shown, dial]) => `<p class="phone"><span>${esc(who)}</span><a href="tel:${esc(dial)}">${esc(shown)}</a></p>`).join('')}
+  ${[...r.patrol, [say('emergency'), r.emergency, r.emergency]].map(([who, shown, dial]) => `<p class="phone"><span>${esc(who[lang] ?? who)}</span><a href="tel:${esc(dial)}">${esc(shown)}</a></p>`).join('')}
   ${r.lastLifts.length ? `<h2>${T.lastLifts}</h2><p class="note">${T.lastNote(r.hoursAsOf)}${r.status ? ` <a href="${esc(r.status)}" rel="noopener">${T.openNow}</a>` : ''}</p><div class="times">${r.lastLifts.map(([to, ids]) => `<span>${T.lastTo(esc(to), ids.map((id) => esc(L[id].name)).join(T.comma))}</span><b>${clockText(Math.min(...ids.map((id) => hoursOf(L[id], true)[1])))}</b>`).join('')}</div>` : ''}
-  <h2>${T.before}</h2>${list(say('beforeTips'))}
+  <h2>${T.before}</h2>${list(say('beforeTips', guide.freeride.length > 0))}
   <h2>${T.avalanche}</h2><ol class="scale">${T.risk.map((t, i) => `<li><b style="--c:${COLORS[i]}">${i + 1}</b>${t}</li>`).join('')}</ol>
   <h2>${T.reading}</h2>${list(say('readingTips', dir))}<h2>${T.using}</h2>${list(T.usingTips)}
-  <h2>${T.counted}</h2><p class="fine">${r.listed && m.official ? T.coverage(m, n, m.unmapped.map((u) => esc(u.name))) : T.coverageOsm}</p>
+  <h2>${T.counted}</h2><p class="fine">${r.listed && m.official ? T.coverage(m, n, m.unmapped.map((u) => esc(u.name))) : r.listed ? T.coverageNamed(n) : T.coverageOsm}</p>
   ${guide.unlinked.length ? `<h2>${T.unlinked}</h2><p class="note">${T.unlinkedNote}</p><ul class="runs">${guide.unlinked.map((id) => runRow(P[id])).join('')}</ul>` : ''}
   <h2>${T.sources}</h2><div class="fine">${say('sourceNotes', m.osmDate).map((t) => `<p>${t}</p>`).join('')}</div>
   <h2>${T.contact}</h2><p class="note">${T.contactNote}</p>

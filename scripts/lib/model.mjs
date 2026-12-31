@@ -75,6 +75,15 @@ function together(lines) {
   return [...by.values()].sort((a, b) => len(b) - len(a));
 }
 
+// Without a catalogue one name can cover runs of different colours, so each run gets its own: the hardest that holds for 100 m or more.
+// A shorter piece, such as the last metres to a lift, does not count, unless there is nothing longer.
+const HARDNESS = ['green', 'blue', 'red', 'black'];
+function colourOf(lines, grades) {
+  const by = {}; lines.forEach((l, i) => { if (grades[i]) by[grades[i]] = (by[grades[i]] ?? 0) + lineLength(l); });
+  const all = Object.keys(by).sort((a, b) => HARDNESS.indexOf(b) - HARDNESS.indexOf(a));
+  return all.find((g) => by[g] >= 100) ?? all.sort((a, b) => by[b] - by[a])[0] ?? 'blue';
+}
+
 export function profile(line, step = 25) {
   const pts = densify(line, step); let d = 0;
   const raw = pts.map((p, i) => { if (i) d += dist(pts[i - 1], p); return [d, elev(p)]; });
@@ -142,12 +151,12 @@ export function loadModel() {
     const d = e.tags['piste:difficulty'], n = nameOf(e), line = geom(e);
     if (d === 'freeride') { const k = n ?? 'way ' + e.id; (freeride.get(k) ?? freeride.set(k, []).get(k)).push(line); continue; }
     const g = GRADE[d] ?? 'blue';
-    if (n && e.tags['piste:type'] === 'downhill' && !cfg.unlisted?.test(n)) { const k = n; (extra.get(k) ?? extra.set(k, { g, lines: [], rough: [] }).get(k)).lines.push(line); extra.get(k).rough.push(/^(no|backcountry|mogul)$/.test(e.tags['piste:grooming'] ?? '')); }
+    if (n && e.tags['piste:type'] === 'downhill' && !cfg.unlisted?.test(n)) { const x = extra.get(n) ?? extra.set(n, { grades: [], lines: [], rough: [] }).get(n); x.lines.push(line); x.grades.push(GRADE[d]); x.rough.push(/^(no|backcountry|mogul)$/.test(e.tags['piste:grooming'] ?? '')); }
     else { links.push({ grade: g, line: line.map(r5) }); segments.push({ line, owner: 'link:' + g }); }
   }
   const listed = pistes.slice(), sectorNear = (p) => !OFFICIAL ? 'all' : listed.map((q) => [Math.min(...q.lines.flat().map((a) => dist(a, p))), q.sector]).sort((a, b) => a[0] - b[0])[0][1];
   for (const [name, x] of extra) for (const [n, part] of together(x.lines).entries()) {
-    const g = x.g, lines = part.map((k) => x.lines[k]), id = (OFFICIAL ? 'osm-' : '') + slug(name) + (n ? '-' + (n + 1) : ''), apart = connect(lines), main = mainLine(lines);
+    const lines = part.map((k) => x.lines[k]), g = colourOf(lines, part.map((k) => x.grades[k])), id = (OFFICIAL ? 'osm-' : '') + slug(name) + (n ? '-' + (n + 1) : ''), apart = connect(lines), main = mainLine(lines);
     // flat connectors and scraps are not runs
     if (elev(main[0]) - elev(main.at(-1)) < 5 || (!OFFICIAL && lineLength(main) < 120)) { lines.forEach((line) => { links.push({ grade: g, line: line.map(r5) }); segments.push({ line, owner: 'link:' + g }); }); continue; }
     if (apart.length) split.push(`${name}: ${apart.map((d) => d + ' m').join(', ')}`);

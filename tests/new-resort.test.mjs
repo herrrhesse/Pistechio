@@ -6,8 +6,8 @@ const g = w.read(`${w.id}/data/guide.json`), P = Object.fromEntries(g.pistes.map
 checkResort(w.id, (f) => w.read(`${w.id}/${f}`), (f) => fs.existsSync(path.join(w.resorts, w.id, f)));
 
 test('names, colours and grooming come from OpenStreetMap when there is no piste list', () => {
-  assert.equal(g.resort.listed, false); assert.ok(g.pistes.every((p) => p.official)); assert.deepEqual(g.pistes.map((p) => `${p.name} ${p.grade}`).sort(), ['1 blue', '1 blue', 'Family (ファミリーコース) red', 'Lost black', 'Nordhang red', 'Wall black']);
-  assert.equal(P.wall.ungroomed, true); assert.ok(P['1'] && P['1-2'], 'the same number on two slopes is two pistes'); assert.equal(g.links.length, 1);
+  assert.equal(g.resort.listed, false); assert.ok(g.pistes.every((p) => p.official)); assert.deepEqual(g.pistes.map((p) => `${p.name} ${p.grade}`).sort(), ['1 black', '1 blue', 'Family (ファミリーコース) red', 'Lost black', 'Nordhang red', 'Wall black']);
+  assert.equal(P.wall.ungroomed, true); assert.ok(P['1'] && P['1-2'], 'the same number on two slopes is two pistes'); assert.equal(P['1'].grade, 'blue'); assert.equal(P['1-2'].grade, 'black', 'each in its own colour'); assert.equal(g.links.length, 1);
 });
 test('heights and slope directions are right', () => { assert.equal(P['1'].face, 'S'); assert.equal(P['1-2'].face, 'N'); assert.ok(Math.abs(P['1'].drop - 0.28 * 1700) < 12, P['1'].drop); assert.equal(g.resort.south, true); });
 test('it gets its own day plan, and a run no lift reaches is set aside', () => { assert.equal(g.tour.length, 1); assert.equal(g.tour[0].stops.length, 4); assert.deepEqual(g.tour[0].optional, ['wall']); assert.deepEqual(g.unlinked, ['lost']); });

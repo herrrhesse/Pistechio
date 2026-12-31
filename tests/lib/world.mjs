@@ -9,8 +9,8 @@ const way = (id, tags, pts) => { const g = pts.map(([lon, lat]) => ({ lon, lat }
 const arc = (y, bulge) => Array.from({ length: 25 }, (_, i) => at(Math.sin((i / 24) * Math.PI) * bulge, (i / 24) * y)); // from the summit to `y` metres north (or south)
 const piste = (name, difficulty, more = {}) => ({ 'piste:type': 'downhill', 'piste:difficulty': difficulty, ...(name && { name }), ...more });
 const PISTES = [
-  way(1, piste('1', 'easy'), arc(-1700, 300)), way(2, piste('1', 'easy'), [at(0, 1000), at(120, 1250), at(140, 1500), at(0, 1700)]), // the same number on two sides of the hill
-  way(9, piste('Nordhang', 'intermediate'), arc(1000, 150)),
+  way(1, piste('1', 'easy'), arc(-1700, 300)), way(2, piste('1', 'advanced'), [at(0, 1000), at(120, 1250), at(140, 1500), at(0, 1700)]), // the same number on two sides of the hill, in two colours
+  way(10, piste('Nordhang', 'easy'), [at(0, 1000), at(0, 1060)]), way(9, piste('Nordhang', 'intermediate'), arc(1000, 150)), // its last metres are easier
   way(3, piste('ファミリーコース', 'intermediate', { 'name:en': 'Family' }), arc(-1700, -320)), way(4, piste('Wall', 'advanced', { 'piste:grooming': 'no' }), arc(-1700, 90)),
   way(5, piste(null, 'easy'), [at(-300, -800), at(-60, -900)]), way(6, piste('Lost', 'expert'), [at(3000, 1500), at(3400, 1900)]), // no lift anywhere near
   way(7, { aerialway: 'chair_lift', name: 'Summit <Chair>', 'aerialway:occupancy': '4' }, [at(0, -1700), at(0, 0)]), way(8, { aerialway: 'platter' }, [at(0, 1700), at(0, 0)]),
