@@ -15,21 +15,26 @@ const store = (id) => 'ski-guide-resort-' + id + '-' + RESORTS[id].v, current = 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(APP).then((c) => c.addAll(['./', ...FILES])).then(() => self.skipWaiting())));
 // Old versions of the app go at once. An old copy of a resort stays until the new one is complete.
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('ski-guide-') && n !== APP && !Object.keys(RESORTS).some((id) => n.startsWith('ski-guide-resort-' + id + '-'))).map((n) => caches.delete(n)))).then(() => self.clients.claim())));
-const running = {};
+const running = {}, dropping = new Set();
+const copies = async (id) => { const p = 'ski-guide-resort-' + id + '-'; return (await caches.keys()).filter((n) => n.startsWith(p) && !n.slice(p.length).includes('-')); }; // this version and older ones, but not those of a resort whose name only starts the same
 self.addEventListener('message', (e) => {
   const id = e.data?.keep; if (e.data?.ask) e.waitUntil(Promise.all(Object.keys(RESORTS).map((k) => running[k] ?? report(k))));
   if (Object.hasOwn(RESORTS, id)) e.waitUntil((running[id] ??= keep(id).then(() => {}, () => ({ failed: true })).then((more) => { delete running[id]; return report(id, more); }))); // free first: the page may ask again the moment it hears of a failure
+  if (Object.hasOwn(RESORTS, e.data?.drop)) e.waitUntil(drop(e.data.drop));
 });
 // Tell every open page how much of a resort is stored.
 async function report(id, more) {
-  const n = store(id), done = more?.done ?? ((await caches.has(n)) ? (await (await caches.open(n)).keys()).length : 0), { files, mb } = RESORTS[id];
-  for (const c of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) c.postMessage({ id, all: files.length, mb, ...more, done });
+  const n = store(id), done = more?.done ?? ((await caches.has(n)) ? (await (await caches.open(n)).keys()).length : 0), { files, mb } = RESORTS[id], kept = !more?.busy && (done > 0 || (await copies(id)).some((n) => n !== store(id))); // is there anything to remove?
+  for (const c of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) c.postMessage({ id, all: files.length, mb, kept, ...more, done });
 }
 async function keep(id) { // picks up where it left off if a visit was cut short
   const c = await caches.open(store(id)), have = new Set((await c.keys()).map((r) => r.url)), todo = RESORTS[id].files.map((f) => new URL(f, self.registration.scope).href).filter((u) => !have.has(u));
   let done = have.size, lost = null; const step = () => report(id, { busy: true, done: Math.min(done, RESORTS[id].files.length - 1) }); if (todo.length) await step(); // the last step is reported once everything is in
-  await Promise.all(Array.from({ length: 6 }, async () => { while (todo.length && !lost) try { await c.add(todo.pop()); done++; await step(); } catch (err) { lost = err; } })); if (lost) throw lost; // all six stop before the result is reported
-  for (const n of await caches.keys()) if (n.startsWith('ski-guide-resort-' + id + '-') && n !== store(id) && !current().includes(n)) await caches.delete(n);
+  await Promise.all(Array.from({ length: 6 }, async () => { while (todo.length && !lost && !dropping.has(id)) try { await c.add(todo.pop()); done++; await step(); } catch (err) { lost = err; } })); if (lost) throw lost; // all six stop before the result is reported
+  if (!dropping.has(id)) for (const n of await copies(id)) if (n !== store(id)) await caches.delete(n);
+}
+async function drop(id) { // the ticks are not in here, so they stay
+  dropping.add(id); try { await running[id]; for (const n of await copies(id)) await caches.delete(n); } finally { dropping.delete(id); } await report(id, { dropped: true });
 }
 // Some hosts send /index.html on to /. A browser refuses a stored answer that was sent on when you open a page with it, so pass on what is in it.
 const whole = (r) => (r.redirected ? new Response(r.body, { status: r.status, headers: r.headers }) : r);

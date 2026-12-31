@@ -4,7 +4,7 @@ import { journey, timetable, steepness, clockText, minutesOf, hoursOf } from './
 import { trip } from './trip.js';
 import { position } from './position.js';
 import { paperMap } from './paper.js';
-import { save, saveState, isSaved, onSave, startSaving } from './offline.js';
+import { save, remove, saveState, isSaved, onSave, startSaving } from './offline.js';
 import { skied, memory } from './store.js';
 import { REPO, EMAIL } from './contact.js';
 import { THEMES, theme } from './theme.js';
@@ -87,17 +87,24 @@ function label() { // everything on the page that is not a view
   if (atHome || !guide) document.title = T.title(atHome ? {} : a ?? {});
   $('#grades').innerHTML = GRADES.map((g) => `<button data-g="${g}" aria-pressed="${grades.has(g)}" aria-label="${T.grade[g]}">${dot(g)}<b>${T.grade[g]}</b></button>`).join(''); $('#slopeKey').innerHTML = STEEP.map((c, i) => `<span style="--c:${c}">${T.slopeKey[i]}</span>`).join('');
   if (atHome) $('#areaList').innerHTML = areas.map((r) => `<li><a href="#${r.id}/" data-area="${r.id}">${r.picture ? `<img src="resorts/${r.id}/data/card.webp" width="1200" height="600" alt="">` : `<svg viewBox="0 0 ${r.shape.size.join(' ')}" aria-hidden="true">${['case', ''].map((c) => ALL.map((g) => (r.shape[g] ? `<path class="${c || g}" d="${r.shape[g]}"/>` : '')).join('')).join('')}</svg>`}
-    <div><h3>${esc(r.name)}</h3>${facts([...T.areaFacts(r.pistes, r.lifts), T.areaHeights(r.low, r.top)])}${r.id === last ? `<em>${T.areaNow}</em>` : ''}</div></a><p class="save" data-save="${r.id}">${saveRow(r.id)}</p></li>`).join('');
+    <div><h3>${esc(r.name)}</h3>${facts([...T.areaFacts(r.pistes, r.lifts), T.areaHeights(r.low, r.top)])}${r.id === last ? `<em>${T.areaNow}</em>` : ''}</div></a><p class="save" data-save="${r.id}">${saveRow(r.id, true)}</p></li>`).join('');
 }
-function saveRow(id) {
-  const s = saveState(id); if (s.no) return isSecureContext ? T.saveNo : T.saveHttp; if (isSaved(s)) return `${icon('ok')}<b>${T.saveDone}</b>`; if (s.busy) return T.saving(s.all ? Math.floor((s.done / s.all) * 100) : 0);
-  return `<button>${icon('down')}${s.failed ? T.saveMore : T.save(s.mb)}</button>${navigator.standalone === false && navigator.maxTouchPoints > 1 ? `<small>${T.saveApple}</small>` : ''}`; // Safari may clear a site after a week, but not a Home Screen app
+let removing = '', removed = ''; // the area whose card asks "remove?", and the one that was just removed
+function saveRow(id, home) { // removing is only offered on the home page, so that nobody loses the map they are skiing with
+  const s = saveState(id); if (s.no) return isSecureContext ? T.saveNo : T.saveHttp;
+  if (home && removing === id && s.kept) return `<span role="alert">${T.removeAsk(s.mb)}${navigator.onLine ? '' : ' ' + T.removeOffline}</span><span class="row"><button class="primary" data-keep="drop">${T.removeYes}</button><button class="ghost" data-keep="no">${T.removeNo}</button></span>`;
+  const drop = home && s.kept ? `<button class="drop" data-keep="ask" aria-label="${T.removeLabel(esc(areas.find((a) => a.id === id).name))}">${T.remove}</button>` : ''; if (isSaved(s)) return `${icon('ok')}<b>${T.saveDone}</b>${drop}`; if (s.busy) return T.saving(s.all ? Math.floor((s.done / s.all) * 100) : 0);
+  return `<button data-keep="get">${icon('down')}${s.failed ? T.saveMore : T.save(s.mb)}</button>${drop}${home && removed === id ? `<small role="status">${T.removed}</small>` : ''}${navigator.standalone === false && navigator.maxTouchPoints > 1 ? `<small>${T.saveApple}</small>` : ''}`; // Safari may clear a site after a week, but not a Home Screen app
 }
-addEventListener('click', (e) => { if (e.target.closest('.save button')) save(e.target.closest('.save').dataset.save, true); });
-onSave((id, now, was) => { for (const p of $$('.save')) if (!id || p.dataset.save === id) p.innerHTML = saveRow(p.dataset.save); if (id === here && was?.busy && isSaved(now)) toast(T.savedToast); });
+const saveRows = (id) => { for (const p of $$('.save')) if (!id || p.dataset.save === id) { const had = p.contains(document.activeElement); p.innerHTML = saveRow(p.dataset.save, p.id !== 'keep'); if (had) $('button', p)?.focus({ preventScroll: true }); } };
+addEventListener('click', (e) => {
+  const b = e.target.closest('.save button'); if (!b) return; const p = b.closest('.save'), id = p.dataset.save, what = b.dataset.keep, was = removing; removed = ''; removing = what === 'ask' ? id : '';
+  if (what === 'get') save(id, true); if (what === 'drop') remove(id); if (was && was !== id) saveRows(was); saveRows(id); if (what !== 'get') $(`[data-keep=${what === 'ask' ? 'no' : 'ask'}]`, p)?.focus({ focusVisible: e.detail === 0 });
+});
+onSave((id, now, was) => { if (now.dropped) removed = id; saveRows(id); if (id === here && was?.busy && isSaved(now)) toast(T.savedToast); });
 function showHome(yes) {
   const was = !$('#areas').hidden; document.body.classList.remove('starting'); if (yes) { trip.stop(); position.off(); } if (was === yes) return;
-  $('#areas').hidden = !yes; document.body.classList.toggle('home', yes); for (const s of ['#stage', '#panel']) $(s).inert = yes; label(); (yes ? here && $('#areas') : view)?.focus?.({ preventScroll: true });
+  removing = removed = ''; $('#areas').hidden = !yes; document.body.classList.toggle('home', yes); for (const s of ['#stage', '#panel']) $(s).inert = yes; label(); (yes ? here && $('#areas') : view)?.focus?.({ preventScroll: true });
 }
 
 // ── routes and the day plan ─────────────────────────────────────────────────────────────

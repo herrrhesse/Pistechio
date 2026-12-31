@@ -279,6 +279,8 @@ input::placeholder{color:var(--soft);opacity:1}
 .save svg{flex:none;width:21px;height:21px}
 .save button{display:flex;align-items:center;gap:8px;min-height:44px;margin-left:-8px;padding:0 12px 0 8px;color:var(--link);font-weight:600}
 .save small{font-size:14px;padding-bottom:10px}
+.save .drop{margin:0 -8px 0 auto;padding:0 8px;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
+.save .row{display:flex;gap:10px;width:100%;margin:8px 0 10px}.save .row button{flex:1 1 0;justify-content:center;margin:0;padding:0 14px}.save .row .primary{color:var(--on-mark)}.save .row .ghost{color:var(--ink)}.save [role=alert]{padding-top:8px;color:var(--ink)}
 #keep{min-height:44px;padding:2px 22px 0;border:0;font-size:15.5px}
 @media(hover:hover){#areaList li:hover{border-color:var(--on-head)}#areaList a:hover h3{text-decoration:underline;text-underline-offset:4px}}
 @media(min-width:760px){#areaList li:only-child{grid-column:1/-1}#areaList li:only-child a{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:center}#areaList li:only-child a>div{padding:24px 32px}#areaList li:only-child h3{font:700 40px/1.05 var(--cond)}#areaList li:only-child .facts{display:grid;font-size:18px;margin-top:14px}}
