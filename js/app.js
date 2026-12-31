@@ -90,6 +90,7 @@ function label() { // everything on the page that is not a view
     <div><h3>${esc(r.name)}</h3>${facts([...T.areaFacts(r.pistes, r.lifts), T.areaHeights(r.low, r.top)])}${r.id === last ? `<em>${T.areaNow}</em>` : ''}</div></a><p class="save" data-save="${r.id}"></p></li>`).join('');
   saveRows();
 }
+const tellQuietly = (t) => { const p = $('#said'); if (p) p.textContent = t; }; // for screen readers. Just after an update the page can still be the old one, without this line
 let removing = ''; // the area whose card asks "remove?"
 const cardOf = (id) => areas.find((a) => a.id === id);
 function saveRow(id, home) { // removing is only offered on the home page, so that nobody loses the map they are skiing with
@@ -106,17 +107,17 @@ function saveRows(id) { // no id: all of them
     const asks = removing === p.dataset.save && saveState(removing).kept; card.querySelector('.ask')?.remove(); if (asks) card.insertAdjacentHTML('beforeend', question(removing)); for (const e of [p, card.querySelector('a')]) e.inert = asks;
     if (had && !card.contains(document.activeElement)) $(asks ? '[data-keep=no]' : 'button', card)?.focus({ preventScroll: true });
   }
-  $('#appleNote').hidden = !(navigator.standalone === false && navigator.maxTouchPoints > 1) || !!saveState('').no; // Safari may clear a site after a week, but not a Home Screen app
+  const note = $('#appleNote'); if (note) note.hidden = !(navigator.standalone === false && navigator.maxTouchPoints > 1) || !!saveState('').no; // Safari may clear a site after a week, but not a Home Screen app
 }
 addEventListener('click', (e) => {
   const b = e.target.closest('[data-keep]'); if (!b) return; const card = b.closest('li'), id = (card?.querySelector('.save') ?? b.closest('.save')).dataset.save, what = b.dataset.keep, was = removing; removing = what === 'ask' ? id : '';
-  if (what === 'get') save(id, true); if (what === 'drop') { remove(id); $('#said').textContent = T.removed; } if (was && was !== id) saveRows(was); saveRows(id); if (what !== 'get') $(`[data-keep=${what === 'ask' ? 'no' : 'ask'}]`, card)?.focus({ preventScroll: true, focusVisible: e.detail === 0 });
+  if (what === 'get') save(id, true); if (what === 'drop') { remove(id); tellQuietly(T.removed); } if (was && was !== id) saveRows(was); saveRows(id); if (what !== 'get') $(`[data-keep=${what === 'ask' ? 'no' : 'ask'}]`, card)?.focus({ preventScroll: true, focusVisible: e.detail === 0 });
 });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && removing) { const was = removing; removing = ''; saveRows(was); } });
 onSave((id, now, was) => { saveRows(id); if (id === here && was?.busy && isSaved(now)) toast(T.savedToast); });
 function showHome(yes) {
   const was = !$('#areas').hidden; document.body.classList.remove('starting'); if (yes) { trip.stop(); position.off(); } if (was === yes) return;
-  removing = $('#said').textContent = ''; $('#areas').hidden = !yes; document.body.classList.toggle('home', yes); for (const s of ['#stage', '#panel']) $(s).inert = yes; label(); (yes ? here && $('#areas') : view)?.focus?.({ preventScroll: true });
+  removing = ''; tellQuietly(''); $('#areas').hidden = !yes; document.body.classList.toggle('home', yes); for (const s of ['#stage', '#panel']) $(s).inert = yes; label(); (yes ? here && $('#areas') : view)?.focus?.({ preventScroll: true });
 }
 
 // ── routes and the day plan ─────────────────────────────────────────────────────────────
