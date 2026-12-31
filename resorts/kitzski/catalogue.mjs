@@ -22,7 +22,7 @@ export const OFFICIAL = {
     ['1 Brunellenfeld', 'red', ['Brunellenfeld']],
     ['2 Lärchenhang', 'black', ['Larchenhang']],
     ['2a Pletzerwald', 'blue', ['Pletzerwald']],
-    ['3 Hagstein', 'blue', ['Hagstein']],
+    ['3 Hagstein', 'blue', ['Hagstein'], { best: 'Morning', tip: 'The long blue from the Kitzbüheler Horn to the town. It faces south-west.' }],
     ['4 Raintal', 'red', ['Raintal#intermediate']],
     ['4a Raintal', 'black', ['Raintal#advanced']],
     ['5 Unterberg', 'red', ['Unterberg'], { n: true }],
@@ -42,10 +42,10 @@ export const OFFICIAL = {
   ],
   hahnenkamm: [
     ['19 Kapellenabfahrt', 'red', ['Kapellenabfahrt']],
-    ['20 Asten', 'blue', ['Asten']],
-    ['21 Streif-Familienabfahrt', 'red', ['Streif Familienabfahrt']],
-    ['21 Streif-Rennstrecke', 'black', ['Streif-Rennstrecke', 'Streif-Rennstrecke (nur während Rennen präpariert)', '+way:956695993', '+way:229220049', '+way:956695997'], { n: true }], // in between it runs on 21 Walde and 21 Streif-Familienabfahrt
-    ['21 Walde', 'blue', ['way:1005821141@>12.36839', 'way:956695992', 'way:956695995', 'way:956695994', 'way:956695993', 'way:319921374']],
+    ['20 Asten', 'blue', ['Asten'], { tip: 'The only blue from the Hahnenkamm down to Kitzbühel.' }],
+    ['21 Streif-Familienabfahrt', 'red', ['Streif Familienabfahrt'], { best: 'First thing', tip: 'Runs beside the race course, but not down its steepest parts.' }],
+    ['21 Streif-Rennstrecke', 'black', ['Streif-Rennstrecke', 'Streif-Rennstrecke (nur während Rennen präpariert)', '+way:956695993', '+way:229220049', '+way:956695997'], { n: true, tip: 'The race course: 3,312 m long, 860 m of descent, up to 85% steep. An extreme ski route, for experts only.' }], // in between it runs on 21 Walde and 21 Streif-Familienabfahrt
+    ['21 Walde', 'blue', ['way:1005821141@>12.36839', 'way:956695992', 'way:956695995', 'way:956695994', 'way:956695993', 'way:319921374'], { tip: 'Gentle, with its own chair.' }],
     ['21a Waldehang', 'black', ['way:319923958']], // OpenStreetMap has a second piece further down. The resort's 350 m are this one
     ['21b Seidlalmhang', 'black', ['Seidlalmhang']],
     ['22 Kampen', 'red', ['Kampen']],
@@ -59,14 +59,14 @@ export const OFFICIAL = {
     ['17 Powder Heaven', 'black', ['Powder Heaven']],
     ['23 Griesalm', 'black', ['Griesalm']],
     ['24 Jufen', 'red', ['Jufen']],
-    ['33 Giggling', 'black', ['Skiroute Giggling'], { n: true }],
-    ['38 Direttissima', 'black', ['Direttissima', '!30900317']],
+    ['33 Giggling', 'black', ['Skiroute Giggling'], { n: true, tip: 'More than 1,000 m of descent to the valley.' }],
+    ['38 Direttissima', 'black', ['Direttissima', '!30900317'], { best: 'Morning', tip: 'The most difficult piste of the area, says skiresort.com.' }],
     ['38a Direttissima-Griesalm', 'black', ['way:30900317']],
-    ['90 Sedlboden', 'black', ['Sedlboden'], { n: true }],
+    ['90 Sedlboden', 'black', ['Sedlboden'], { n: true, tip: 'Has a pitch of 72%.' }],
   ],
   ehrenbachhoehe: [
     ['18 Sonnenrast', 'blue', ['Sonnenrast']],
-    ['25 Fleck', 'blue', ['Fleck#easy']],
+    ['25 Fleck', 'blue', ['Fleck#easy'], { tip: 'A long blue to the valley that faces north.' }],
     ['25a Fleck', 'red', ['Fleck#intermediate', '+way:77244852@>12.35718@<12.3573', '+way:77244852@>12.3573@>12.35696']], // in between it runs on 25
     ['25b Kaser-Fleck', 'blue', ['Kaser-Fleck']],
     ['26 Kaser', 'blue', ['way:47039743', 'way:320040031', 'way:1354443781']],
@@ -88,9 +88,9 @@ export const OFFICIAL = {
     ['29a Kasereck', 'blue', ['way:90647721']],
     ['30 Pengelstein II', 'blue', ['Pengelstein II', '!364619012', '!1346483587']],
     ['31 Schroll-Skirast', 'blue', ['Schroll-Skirast', 'way:1346483587']],
-    ['32 Hieslegg', 'red', ['Hieslegg', 'way:1577194171', 'way:364619012']],
+    ['32 Hieslegg', 'red', ['way:94961889@>12.33905', 'way:94961889@<12.33905', 'way:1577194171', 'way:1471122715@>12.33284', 'way:1471122715@<12.33284', 'way:364619009', 'way:364619010', 'way:474426157', 'way:364619012']], // cut for the same reason as 68
     ['32a Hieslegg', 'red', ['Skiroute 32a Hieslegg']], // a ski route in OpenStreetMap, a red piste for the resort
-    ['34 Pengelstein-Süd', 'black', ['Pengelstein Süd'], { n: true }],
+    ['34 Pengelstein-Süd', 'black', ['Pengelstein Süd'], { n: true, tip: 'Ends with about 1 km of flat forest road.' }],
     ['55 Hochsaukaser', 'black', ['Hochsaukaser', 'way:1354429706']],
     ['56 Schwarzkogel', 'black', ['Skiroute 56 Schwarzkogel'], { n: true }],
   ],
@@ -113,7 +113,7 @@ export const OFFICIAL = {
     ['Verbindung - Hausleiten', 'blue', ['Verbindung - Hausleiten']],
   ],
   resterhoehe: [
-    ['68 Trattenbach', 'red', ['Trattenbach']],
+    ['68 Trattenbach', 'red', ['way:434343625@>12.36482', 'way:434343625@<12.36482', 'way:91081520', 'way:115117562', 'way:1354487310'], { tip: 'The way over to the Zweitausender chair. To come back, take the Trattenbach chair and 68a Verbindung - Trattenbach.' }], // cut where the run down to the Trattenbach chair turns off, so that its length and heights are those of the whole run
     ['68a Verbindung - Trattenbach', 'red', ['Verbindung - Trattenbach']],
     ['69 Rettenstein', 'black', ['Rettenstein'], { n: true }],
     ['70 Resterhöhe', 'red', ['Resterhöhe', '!1027313869', '!364619025', 'way:1346735918']],
@@ -133,8 +133,8 @@ export const OFFICIAL = {
     ['74a Hartkaser - Zweitausender', 'red', ['way:1361000527', 'way:154471866', 'way:115117575']],
     ['75 Zweitausender', 'red', ['way:154482953']],
     ['75a Zweitausender', 'black', ['way:154482954']],
-    ['75b Zweitausender', 'black', ['way:364300049'], { n: true }],
-    ['76 Pass Thurn Direktabfahrt', 'blue', ['way:85390112', 'way:115117560', 'way:115117571', 'way:154482958', 'way:534926763']],
+    ['75 Zweitausender-Skiroute', 'black', ['way:364300049'], { n: true, tip: 'A ski route. The red piste with the same number is another run.' }], // on the map a second 75, with the sign of a ski route
+    ['76 Pass Thurn Direktabfahrt', 'blue', ['way:85390112', 'way:115117560', 'way:115117571', 'way:154482958', 'way:534926763'], { tip: 'The longest piste of the area.' }],
     ['77 Breitmoos', 'red', ['Breitmoos']],
     ['Verbindung - Resterhöhe', 'blue', ['Pass Thurn']], // the slope beside the Pass Thurn drag lift
   ],
