@@ -136,6 +136,8 @@ body.onpaper #food,body.onpaper.plainpaper :is(#key,#where,#trip,#locate){displa
 .seg{display:flex;margin-bottom:22px;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
 .seg button{flex:1 1 auto;min-height:42px;padding:2px 6px;font-weight:600;font-size:15px;line-height:1.15;text-align:center}
 .seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg.many{flex-wrap:wrap;gap:8px;border:0;border-radius:0;overflow:visible} /* four places or more do not fit side by side */
+.seg.many button{flex:0 1 auto;padding:2px 12px;border:2px solid var(--ink);border-radius:12px}
 .seg :focus-visible{outline-offset:-5px;border-radius:12px}
 .group{font-size:24px;margin:30px 0 8px}
 #view>.group:first-child,.seg+.group{margin-top:0}
