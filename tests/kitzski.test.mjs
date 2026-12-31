@@ -33,4 +33,5 @@ test('a route or descent that skis a ski route says so, and the others stay off 
   for (const [r, z] of [...g.routes.map((r) => [r, g.i18n.zh.routes[r.id]]), ...g.must.map((m) => [m, g.i18n.zh.must[m.id]])]) { const wild = (r.steps?.map((s) => s.piste) ?? r.pistes).filter((id) => P[id]?.ungroomed), says = (w) => [w.pitch, w.why, ...(w.tips ?? [])].join(' '); assert.equal(wild.length > 0, /not groomed or patrolled/.test(says(r)), r.id); assert.equal(wild.length > 0, /不压雪、不巡逻/.test(says(z)), r.id); }
 });
 test('the way back from the far end: Trattenbach closes before the 3S Bahn', () => { assert.deepEqual(['trattenbach', '3s-bahn'].map((id) => clockText(hoursOf(L[id], true)[1])), ['15:30', '15:45']); assert.deepEqual(g.resort.patrol, [[{ en: 'Mountain rescue', zh: '山地救援' }, '140', '140']]); });
+test('no unofficial off-piste line is shown', () => assert.deepEqual(g.freeride, []));
 test('no copy of the official map', () => { assert.equal(g.resort.map, undefined); assert.equal(fs.existsSync(new URL('../resorts/kitzski/maps', import.meta.url)), false); });

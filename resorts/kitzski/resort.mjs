@@ -11,7 +11,8 @@ const inKitzSki = ({ minlon, maxlon, minlat, maxlat }) => {
 const NEIGHBOURS = /^Ki-West/; // the run beside the Ki-West gondola, which belongs to the SkiWelt
 // Never groomed, and without a number on the official map, so the app would show them as ordinary runs:
 // the ways on from 25b and 26a into Kirchberg, and Bichlalm-Süd, which that map does not have at all.
-const LEAVE_OUT = new Set([1551211793, 325191973, 510780097, 1577194172, 1551211794, 548403609, 364620631]);
+// The last one is a freeride line without a name between 27b and 30, which is not on that map either.
+const LEAVE_OUT = new Set([1551211793, 325191973, 510780097, 1577194172, 1551211794, 548403609, 364620631, 510433891]);
 
 export default {
   name: 'Kitzbühel – Kirchberg',
