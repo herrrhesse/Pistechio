@@ -24,7 +24,7 @@
 | `main: true` | Listed first on the home page |
 | `relief: 'ign'` | France only: sharper relief from IGN. Everywhere else it comes from AWS Terrain Tiles |
 | `grades` | Which colour each OpenStreetMap difficulty gets. The default is European: novice green, easy blue, intermediate red, advanced and expert black |
-| `emergency`, `patrol` | Emergency number (112 if left out), and `[who, number as shown, number to dial]` for each patrol |
+| `emergency`, `patrol` | Emergency number (112 if left out), and `[who, number as shown, number to dial]` for each patrol. `who` can also be `{ en, zh }` |
 | `links` | `[text, address]` of the resort's own sites |
 | `season`, `official` | Printed season, and the resort's own piste count by colour |
 | `map` | `image` for the Paper view; `lines` for what can be tapped on it; `file` to keep the original, from the address `source` (or `pdf`); `pdf`, the link under the Paper view: check that the site allows links; `credit`. Without the picture there is no Paper button |

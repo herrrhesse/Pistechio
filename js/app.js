@@ -238,12 +238,12 @@ let studioParts; function pictureView() {
 function infoView() {
   const r = guide.resort, m = guide.meta, dir = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(r.bearing / 45) % 8], list = (l) => `<ul class="tips">${l.map((t) => `<li>${t}</li>`).join('')}</ul>`, COLORS = ['#b9e08a', '#ffe94a', '#ff9d2e', '#e3202c;--t:#fff', '#14181d;--t:#fff'], n = guide.pistes.filter((p) => p.official).length;
   view.innerHTML = `<div class="info"><h2>${T.patrol}</h2><p class="note">${T.patrolNote}</p>
-  ${[...r.patrol, [say('emergency'), r.emergency, r.emergency]].map(([who, shown, dial]) => `<p class="phone"><span>${esc(who)}</span><a href="tel:${esc(dial)}">${esc(shown)}</a></p>`).join('')}
+  ${[...r.patrol, [say('emergency'), r.emergency, r.emergency]].map(([who, shown, dial]) => `<p class="phone"><span>${esc(who[lang] ?? who)}</span><a href="tel:${esc(dial)}">${esc(shown)}</a></p>`).join('')}
   ${r.lastLifts.length ? `<h2>${T.lastLifts}</h2><p class="note">${T.lastNote(r.hoursAsOf)}${r.status ? ` <a href="${esc(r.status)}" rel="noopener">${T.openNow}</a>` : ''}</p><div class="times">${r.lastLifts.map(([to, ids]) => `<span>${T.lastTo(esc(to), ids.map((id) => esc(L[id].name)).join(T.comma))}</span><b>${clockText(Math.min(...ids.map((id) => hoursOf(L[id], true)[1])))}</b>`).join('')}</div>` : ''}
-  <h2>${T.before}</h2>${list(say('beforeTips'))}
+  <h2>${T.before}</h2>${list(say('beforeTips', guide.freeride.length > 0))}
   <h2>${T.avalanche}</h2><ol class="scale">${T.risk.map((t, i) => `<li><b style="--c:${COLORS[i]}">${i + 1}</b>${t}</li>`).join('')}</ol>
   <h2>${T.reading}</h2>${list(say('readingTips', dir))}<h2>${T.using}</h2>${list(T.usingTips)}
-  <h2>${T.counted}</h2><p class="fine">${r.listed && m.official ? T.coverage(m, n, m.unmapped.map((u) => esc(u.name))) : T.coverageOsm}</p>
+  <h2>${T.counted}</h2><p class="fine">${r.listed && m.official ? T.coverage(m, n, m.unmapped.map((u) => esc(u.name))) : r.listed ? T.coverageNamed(n) : T.coverageOsm}</p>
   ${guide.unlinked.length ? `<h2>${T.unlinked}</h2><p class="note">${T.unlinkedNote}</p><ul class="runs">${guide.unlinked.map((id) => runRow(P[id])).join('')}</ul>` : ''}
   <h2>${T.sources}</h2><div class="fine">${say('sourceNotes', m.osmDate).map((t) => `<p>${t}</p>`).join('')}</div>
   <h2>${T.contact}</h2><p class="note">${T.contactNote}</p>

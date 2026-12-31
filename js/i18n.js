@@ -54,6 +54,7 @@ export const TEXT = {
     planNote: (n) => `Each block is as wide as the pistes that day adds. Together they cover all ${n} groomed pistes, and a block fills up as you tick them off.`, hardNote: 'For strong skiers: every day includes reds and blacks.',
     dayWord: 'Day', done: (n) => `${n} skied`, startAt: (name, kind) => `Start at the ${name} ${kind.toLowerCase()}`, dayLead: (runs) => `Skis all ${runs} groomed pistes of this part of the area, in an order that keeps lift rides to a minimum.`,
     coverage: (m, named, missing) => `The resort counts ${m.official.total} pistes. ${named} have a name on its map that we could place${m.mapped.red === m.official.red && m.mapped.black === m.official.black ? `, including all ${m.official.red} reds and ${m.official.black} blacks` : ''}. ${missing.length ? `${missing.join(' and ')} ${missing.length > 1 ? 'are' : 'is'} named on the paper map but ${missing.length > 1 ? 'have' : 'has'} no mapped line yet. ` : ''}The rest have no name on it. Short links between pistes are drawn as thin lines.`,
+    coverageNamed: (n) => `The ${n} runs listed here have the names and colours of the resort’s own map. Their lines come from OpenStreetMap, which can lag behind it, so take that map along too.`,
     coverageOsm: 'The pistes come from OpenStreetMap. It can miss runs or lag behind the resort’s own map, so take that map along too.', unlinked: 'Not in the plan', unlinkedNote: 'These have no clear lift access in the map data. You may need to walk or traverse to reach them.',
     day: (n, t) => `Day ${n}${t ? ': ' + t : ''}`, dayTitle: (t) => t,
     extras: 'Ungroomed extras', extrasNote: 'Runs in the same area that are not groomed, for when they are open and the snow is good.',
@@ -67,10 +68,10 @@ export const TEXT = {
     onPicture: { pistes: (n, all) => [num(n), all ? `of ${num(all)} pistes` : n === 1 ? 'piste' : 'pistes'], km: (m) => [m < 9950 ? km(m) : num(Math.round(m / 1000)), 'km of pistes'], down: (m) => [num(ten(m)), 'm down'], grade: { green: 'green', blue: 'blue', red: 'red', black: 'black' }, credit: (relief) => ['© OpenStreetMap', ...(relief ? RELIEF_SHORT[relief] : [])].join(', ') },
     // safety
     patrol: 'Ski patrol', patrolNote: 'Give the piste name and the number on the nearest marker pole.', emergency: (r) => (r.emergency === '112' ? 'European emergency' : 'Emergency'), before: 'Before you set off', lastLifts: 'Last lifts home', lastNote: (d) => `From the resort’s status page on ${date.en(d)}. Hours change and lifts can close early, so leave at least 30 minutes to spare.`, openNow: 'See what is open now', lastTo: (to, lifts) => `${to ? `To ${to}: ` : ''}${lifts}`, counted: 'What is counted',
-    beforeTips: (r) => [
+    beforeTips: (r, offPiste) => [
       `This guide does not know what is open today. Check lifts, pistes and grooming on the resort’s app or website${r.links.length ? `: ${r.links.map(([t, u]) => link(u, t)).join(', ')}` : ''}.`,
       ...(r.advice.en ?? ['Look up the last lift home each morning. Runs down to the valley are busiest and hardest at closing time.']),
-      'Orange dotted lines are off-piste itineraries. They are not marked, secured or patrolled. Go only with a transceiver, shovel, probe and someone who knows the terrain, ideally a guide.',
+      ...(offPiste ? ['Orange dotted lines are off-piste itineraries. They are not marked, secured or patrolled. Go only with a transceiver, shovel, probe and someone who knows the terrain, ideally a guide.'] : []),
     ],
     avalanche: 'Avalanche risk scale', risk: ['Low', 'Moderate', 'Considerable. Most fatal accidents happen here', 'High', 'Very high'], reading: 'Reading the map',
     looking: { N: 'north', NE: 'north-east', E: 'east', SE: 'south-east', S: 'south', SW: 'south-west', W: 'west', NW: 'north-west' }, dashed: 'Dashed lines are runs that are not groomed.',
@@ -85,7 +86,7 @@ export const TEXT = {
     ],
     sources: 'Where the data comes from', contact: 'Contact us', contactNote: 'Found a mistake, or missing something? Tell us which ski area and which piste. On GitHub, open an issue.', email: 'Email',
     sourceNotes: (r, date) => [
-      ...(r.listed ? [`${r.patrol.length ? 'Names, colours and patrol numbers' : 'Names and colours'}: official piste map${r.season ? `, winter ${r.season}` : ''}, © ${r.map?.credit ?? r.name}.`] : []),
+      ...(r.listed ? [`Names and colours: official piste map${r.season ? `, winter ${r.season}` : ''}, © ${r.map?.credit ?? r.name}.${r.patrol.length ? ' Rescue numbers: published by the resort.' : ''}`] : []),
       `${r.listed ? 'Lines' : 'Names, colours, lines'}, lifts and restaurants: © OpenStreetMap contributors, ODbL, as of ${date}. Relief: ${RELIEF[r.relief]}. Lengths, gradients and slope directions are calculated from those two, so treat them as close estimates.`,
       `${r.credits.en ? r.credits.en + ' ' : ''}This is an independent guide, not a resort product.`,
     ],
@@ -130,6 +131,7 @@ export const TEXT = {
     planNote: (n) => `每一格的宽度是当天新增的雪道长度。加起来正好是全部 ${n} 条压雪道，滑过并打勾后，格子会逐渐填满。`, hardNote: '适合水平较高的滑雪者：每天都有红道和黑道。',
     dayWord: '行程', done: (n) => `已滑 ${n} 条`, startAt: (name, kind) => `起点：${name} ${kind}`, dayLead: (runs) => `滑完这一片全部 ${runs} 条压雪道，顺序按少坐缆车来排。`,
     coverage: (m, named, missing) => `雪场官方统计共有 ${m.official.total} 条雪道。官方图上有名称、并且我们能在地图上定位的有 ${named} 条${m.mapped.red === m.official.red && m.mapped.black === m.official.black ? `，包括全部 ${m.official.red} 条红道和 ${m.official.black} 条黑道` : ''}。${missing.length ? `${missing.join(' 和 ')} 在纸质图上有名称，但还没有测绘线路。` : ''}其余在图上没有名称。雪道之间的短连接道用细线表示。`,
+    coverageNamed: (n) => `这里列出的 ${n} 条雪道，名称和颜色都来自雪场自己的雪道图。线路来自 OpenStreetMap，可能比官方图旧，请同时带上官方雪道图。`,
     coverageOsm: '雪道数据来自 OpenStreetMap，可能有遗漏，也可能比雪场官方图旧，请同时带上官方雪道图。', unlinked: '未列入计划', unlinkedNote: '地图数据中没有明确的缆车可以到达这些雪道，可能需要步行或横切才能到。',
     day: (n, t) => `第 ${n} 天${t ? '：' + t : ''}`, dayTitle: (t) => t.replace(' & ', ' 与 '),
     extras: '不压雪的附加雪道', extrasNote: '同一区域内不压雪的雪道，适合在开放且雪况好的时候去滑。',
@@ -142,10 +144,10 @@ export const TEXT = {
     shape: '比例', shapes: { post: '竖版 4:5', square: '方形 1:1', story: '长图 9:16' }, words: '文字', titleField: '标题', lineField: '自己写一行，例如日期或同伴', onIt: '显示内容', shown: { pistes: '雪道数', km: '公里数', down: '落差', colours: '各级数量', rest: '其他雪道', names: '雪道名称' }, areaShown: '范围', areaAll: '整个雪场', areaMine: '我滑过的一带', today: date.zh,
     onPicture: { pistes: (n, all) => [num(n), all ? `条雪道，共 ${num(all)} 条` : '条雪道'], km: (m) => [m < 9950 ? km(m) : num(Math.round(m / 1000)), '公里雪道'], down: (m) => [num(ten(m)), '米落差'], grade: { green: '绿道', blue: '蓝道', red: '红道', black: '黑道' }, credit: (relief) => ['© OpenStreetMap', ...(relief ? RELIEF_SHORT[relief] : [])].join(', ') },
     patrol: '雪道救援', patrolNote: '请报出雪道名称，以及最近一根标志杆上的编号。', emergency: (r) => (r.emergency === '112' ? '欧洲通用急救电话' : '急救电话'), before: '出发前', lastLifts: '回程的末班缆车', lastNote: (d) => `来自雪场 ${date.zh(d)}的开放表。时间会变，也可能提前关，请至少留出 30 分钟。`, openNow: '查看现在开放的缆车', lastTo: (to, lifts) => `${to ? `回 ${to}：` : ''}${lifts}`, counted: '哪些算进去了',
-    beforeTips: (r) => [
+    beforeTips: (r, offPiste) => [
       `本指南不知道今天哪些设施开放。请在雪场的 App 或网站查看缆车、雪道和压雪情况${r.links.length ? `：${r.links.map(([t, u]) => link(u, t)).join('、')}` : ''}。`,
       ...(r.advice.zh ?? ['请每天早上查好返程的末班缆车。通往山谷的雪道在收车前后人最多，也最难滑。']),
-      '橙色点线是道外滑雪路线，没有标识、没有安全防护、也没有巡逻。只有带齐雪崩信号收发器、雪铲和探杆，并与熟悉地形的人（最好是向导）同行时才能去。',
+      ...(offPiste ? ['橙色点线是道外滑雪路线，没有标识、没有安全防护、也没有巡逻。只有带齐雪崩信号收发器、雪铲和探杆，并与熟悉地形的人（最好是向导）同行时才能去。'] : []),
     ],
     avalanche: '雪崩危险等级', risk: ['低', '中等', '显著。大多数死亡事故发生在这一级', '高', '极高'], reading: '如何看地图',
     looking: { N: '北', NE: '东北', E: '东', SE: '东南', S: '南', SW: '西南', W: '西', NW: '西北' }, dashed: '虚线是不压雪的雪道。',
@@ -160,7 +162,7 @@ export const TEXT = {
     ],
     sources: '数据来源', contact: '联系我们', contactNote: '发现错误，或者想要新功能？请告诉我们是哪个滑雪场、哪条雪道。在 GitHub 上可以提交 issue。', email: '邮箱',
     sourceNotes: (r, date) => [
-      ...(r.listed ? [`${r.patrol.length ? '雪道名称、颜色和救援电话' : '雪道名称和颜色'}：${r.season ? r.season + ' 雪季' : ''}官方雪道图，© ${r.map?.credit ?? r.name}。`] : []),
+      ...(r.listed ? [`雪道名称和颜色：${r.season ? r.season + ' 雪季' : ''}官方雪道图，© ${r.map?.credit ?? r.name}。${r.patrol.length ? '救援电话：雪场公布的号码。' : ''}`] : []),
       `${r.listed ? '线路' : '名称、颜色、线路'}、缆车和餐厅：© OpenStreetMap 贡献者，ODbL，截至 ${date}。地形：${RELIEF[r.relief]}。长度、坡度和朝向由这两项数据计算得出，请当作近似值。`,
       `${r.credits.zh ?? ''}本指南为独立制作，并非雪场官方产品。`,
     ],
