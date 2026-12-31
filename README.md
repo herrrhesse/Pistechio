@@ -2,21 +2,21 @@
 
 # Pistechio
 
-Piste maps and guided ski routes, for phone, iPad and desktop. It can hold any ski area. **Tignes – Val d'Isère**, **Val Thorens – Orelle** and the **Stubai Glacier** are loaded. A static web app: no build step to run it, no accounts, no outside services, and a ski area is available offline once it is downloaded.
+Piste maps and guided ski routes, for phone, iPad and desktop. It can hold any ski area. **Tignes – Val d'Isère**, **Val Thorens – Orelle**, **Chamonix**, **Kitzbühel – Kirchberg** and the **Stubai Glacier** are loaded. A static web app: no build step to run it, no accounts, no outside services, and a ski area is available offline once it is downloaded.
 
-- **Home page** to choose the ski area. It lists whatever is in `resorts/`, today three cards.
+- **Home page** to choose the ski area. It lists whatever is in `resorts/`, today five cards.
 - **Flat and 3D**: a map of every piste and lift that opens flat, with 3D one tap away. The resort's own paper map belongs to the resort, so it is not in this repo. If you may use it, you can add it and get a third view, **Paper**, that works like the other two. All of them do the same: tap a piste, filter by colour, follow a route, see where you are, or press **Slope** to colour every piste by how steep it really is.
-- **Routes** (18 for Tignes – Val d'Isère, 12 for Val Thorens – Orelle, 8 for the Stubai Glacier), starting with two for people who only have one day. Each has a timetable from the time you set off, last rides, an elevation profile you can drag along, and a bar on the map that takes you through it step by step or plays it.
-- **Every groomed run in a few days**: a day plan that covers all 130 groomed pistes of Tignes – Val d'Isère in six days, all 76 of Val Thorens – Orelle in four and all 29 of the Stubai Glacier in two, in the same step-by-step form. Each block fills up as you tick pistes off.
-- **Must-ski**: the best descents (14, 8 and 6), when to ski them, and why.
+- **Routes** (18 for Tignes – Val d'Isère, 12 for Val Thorens – Orelle, 12 for Chamonix, 11 for Kitzbühel – Kirchberg, 8 for the Stubai Glacier), with the ones to start with at the top. Each has a timetable from the time you set off, last rides, an elevation profile you can drag along, and a bar on the map that takes you through it step by step or plays it.
+- **Every groomed run in a few days**: a day plan that covers all 130 groomed pistes of Tignes – Val d'Isère in six days, all 76 of Val Thorens – Orelle in four, all 103 of Chamonix in six, all 87 of Kitzbühel – Kirchberg in eight and all 29 of the Stubai Glacier in two, in the same step-by-step form. Each block fills up as you tick pistes off.
+- **Must-ski**: the best descents (between 6 and 14 for each area), when to ski them, and why.
 - **Every piste**: search, filter by area and colour, sort by length, steepness or height, and tick off. What you have ticked stands out on the map, in every view. Each resort keeps its own ticks. "Clear all ticks" asks first and can be undone for a day.
 - **A picture of what you have skied**: "Make a picture" on the Pistes page draws the ticked pistes in one of five frames (goggles, lift pass, topo map, poster, lines), each in several colours and three shapes, with your own title and line. It is drawn on the device, also offline, from the terrain and piste lines in this repo, never from the official map. It is saved as a JPEG 2160 pixels wide; on iPhone and iPad it goes to Photos through the share sheet, which needs HTTPS. Without that, press and hold the picture.
 - **Your position** on the map, with the name of the piste you are on. With a route open, the steps move on as you ski. It is worked out on the device, and nothing is sent.
-- **Offline**: "Download for offline" on the home page stores a ski area on the device (20 MB for Tignes – Val d'Isère, 18 MB for Val Thorens – Orelle, 12 MB for the Stubai Glacier), and shows when it is complete. Opening an area stores it too. Downloaded maps and ticks stay after a refresh or a restart, and the app asks the browser to protect them. They belong to one browser and one address, and clearing site data removes them. "Remove" on an area's card takes its map off the device and keeps the ticks. After that, opening the area no longer stores it, until "Download for offline" is tapped again.
+- **Offline**: "Download for offline" on the home page stores a ski area on the device (20 MB for Tignes – Val d'Isère, 18 MB each for Val Thorens – Orelle and Chamonix, 19 MB for Kitzbühel – Kirchberg, 12 MB for the Stubai Glacier), and shows when it is complete. Opening an area stores it too. Downloaded maps and ticks stay after a refresh or a restart, and the app asks the browser to protect them. They belong to one browser and one address, and clearing site data removes them. "Remove" on an area's card takes its map off the device and keeps the ticks. After that, opening the area no longer stores it, until "Download for offline" is tapped again.
 - **English and Chinese** (简体中文): switch with one button. Piste, lift and village names stay as they are on the signs.
 - **Nine colour themes** for the guide and the map: Pistechio's own, and eight from open-source palettes: Open Color, Nord, Solarized Light, Gruvbox Light, Catppuccin Latte, Rosé Pine Dawn, and the dark Dracula and Gruvbox Dark. Pistes stay green, blue, red and black in all of them.
 
-It does **not** know what is open today. Lift hours are from one day (30 December 2026 for Tignes – Val d'Isère, 31 December for the other two) and change. Check the resort's app before you set off.
+It does **not** know what is open today. Lift hours are from one day (30 December 2026 for Tignes – Val d'Isère, 31 December for the others) and change. Check the resort's app before you set off.
 
 ## Run it
 
@@ -88,6 +88,18 @@ The routes come from published guides and are checked against the lines, heights
 All 36 runs of the official map are here: 17 blue, 11 red, 1 black and the 7 ski routes, which are marked but never groomed. The names start with the number on the signs. The colours were read by eye from the official map of winter 2026-27, and there is no Paper view, because the owner of the map does not allow copies.
 
 OpenStreetMap does not have the Windachferner drag lift. It is drawn from its place on the official map and from the height and length the resort gives. Magic carpets without a name are left out, and so are runs that only OpenStreetMap has: off the marked slopes this is a glacier with crevasses. The resort gives one timetable for the gondolas and one for all other lifts, so the app does too. The eight routes were put together for this guide and are checked against the lines, heights and lift hours. Nobody has skied them for this guide yet.
+
+## How complete is Chamonix?
+
+Four separate ski areas, joined by bus and train, are one map here: Les Houches, Brévent – Flégère, Les Grands Montets and Balme – Vallorcine. The app has 104 pistes with the names and colours printed on the four official maps of winter 2026-27. Five more names on them have no line in OpenStreetMap: Les Écuries, Mini Vormaine, Mont Blanc, Prarion and Stade Géant. The resort's live list counts 143 slopes, but without names, so nobody can tell from it which ones are missing. Beginner slopes in the villages are drawn as thin lines. Freeride runs such as the Vallée Blanche are left out: they lead over glaciers and are not marked.
+
+The last rides of the gondolas come from the winter timetable for 12 December to 5 February; after that they are later. The other lifts have the closing times of the live page on 31 December 2026. High lifts often open later than the app says, above all after a snowfall.
+
+## How complete is Kitzbühel – Kirchberg?
+
+The app has 102 runs of the official map: 87 pistes and 15 ski routes, which are marked but not groomed or patrolled. The names start with the number on the signs. The resort gives its ski routes no colour, so theirs is the difficulty in OpenStreetMap. Two runs have the number 75, as on the map: a red piste and a ski route. The small practice lifts at Reith are not here. The resort publishes hours for every lift, and the app has those that count until the end of January. No number of a piste patrol is published, so the app shows the one the resort gives for mountain rescue, 140, beside 112.
+
+The routes in both areas were put together from published guides and are checked against the lines, heights and lift hours. Nobody has skied them for this guide yet. Neither area has a Paper view, because the maps are not free to copy.
 
 ## Licence
 
