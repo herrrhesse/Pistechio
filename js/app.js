@@ -96,8 +96,8 @@ const cardOf = (id) => areas.find((a) => a.id === id);
 function saveRow(id, home) { // removing is only offered on the home page, so that nobody loses the map they are skiing with
   const s = saveState(id); if (s.no) return isSecureContext ? T.saveNo : T.saveHttp;
   const drop = home && s.kept ? `<button class="drop" data-keep="ask" aria-label="${T.removeLabel(esc(cardOf(id).name))}">${T.remove}</button>` : '';
-  if (isSaved(s)) return `${icon('ok')}<b>${T.saveDone}</b>${drop}`; if (s.busy) return T.saving(s.all ? Math.floor((s.done / s.all) * 100) : 0);
-  return `<button data-keep="get">${icon('down')}${s.failed ? T.saveMore : T.save(s.mb)}</button>${drop}`;
+  if (isSaved(s)) return `${icon('ok')}<b>${T.saveDone}</b>${s.mb ? `<span>${s.mb}\u00a0MB</span>` : ''}${drop}`; if (s.busy) return T.saving(s.all ? Math.floor((s.done / s.all) * 100) : 0);
+  return `<button data-keep="get">${icon('down')}${s.failed ? T.saveMore(s.mb) : T.save(s.mb)}</button>${drop}`;
 }
 // The question lies over the lower part of the card. The row stays as it is underneath, so the card keeps its size.
 const question = (id) => `<div class="ask" role="alertdialog" aria-label="${T.removeLabel(esc(cardOf(id).name))}"><p>${T.removeAsk(esc(cardOf(id).name), saveState(id).mb)}${navigator.onLine ? '' : ' ' + T.removeOffline}</p><div><button class="primary" data-keep="drop">${T.removeYes}</button><button class="ghost" data-keep="no">${T.removeNo}</button></div></div>`;

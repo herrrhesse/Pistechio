@@ -279,7 +279,7 @@ input::placeholder{color:var(--soft);opacity:1}
 #areaList em{display:inline-block;margin-top:10px;padding:1px 11px;border-radius:12px;background:var(--ink);color:var(--bg);font-style:normal;font-weight:600;font-size:14px}
 .save{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;min-height:54px;padding:5px 18px;border-top:1px solid var(--rule);color:var(--soft);line-height:1.35}
 .save b{font-weight:600;color:var(--ink)}
-.save svg{flex:none;width:21px;height:21px}
+.save svg{flex:none;width:21px;height:21px}.save span{white-space:nowrap}
 .save button{display:flex;align-items:center;gap:8px;min-height:44px;margin-left:-8px;padding:0 12px 0 8px;color:var(--link);font-weight:600}
 .save .drop{flex:none;margin:0 -8px 0 auto;padding:0 8px;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
 #areaList li{position:relative;container-type:inline-size}#areaList .save{flex-wrap:nowrap;min-height:56px}#areaList .save button{text-align:start}
